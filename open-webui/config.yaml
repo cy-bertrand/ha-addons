@@ -1,0 +1,21 @@
+name: Open WebUI
+description: Interface Web auto-hébergée pour interagir avec des modèles d'IA (OpenRouter, etc.).
+version: "v0.14.0"
+slug: open_webui
+url: https://github.com/open-webui/open-webui
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+image: ghcr.io/open-webui/open-webui
+ports:
+  8080/tcp: 8080
+ports_description:
+  8080/tcp: Interface Web Open WebUI
+webui: "http://[HOST]:[PORT:8080]"
+map:
+  - data:rw
+environment:
+  DATA_DIR: /data

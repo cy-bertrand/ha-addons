@@ -1,0 +1,87 @@
+name: Update Open WebUI
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Install yq
+        run: |
+          sudo curl -fsSL https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -o /usr/local/bin/yq
+          sudo chmod +x /usr/local/bin/yq
+      - name: Find newest stable release and verify image
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RELEASE="$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/open-webui/open-webui/releases/latest')"
+          LATEST="$(jq -er '.tag_name' <<< "$RELEASE")"
+          RELEASE_URL="$(jq -er '.html_url' <<< "$RELEASE")"
+          [[ "$LATEST" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected release tag: $LATEST" >&2; exit 1; }
+          CURRENT="$(yq -r '.version' open-webui/config.yaml)"
+          echo "Latest stable: $LATEST; configured: $CURRENT"
+          if [[ "$LATEST" == "$CURRENT" ]] || [[ "$(printf '%s\n%s\n' "$CURRENT" "$LATEST" | sort -V | head -n1)" != "$CURRENT" ]]; then
+            echo 'No newer stable release.'
+            echo 'update=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          TOKEN="$(curl -fsSL 'https://ghcr.io/token?scope=repository:open-webui/open-webui:pull' | jq -er '.token')"
+          CODE="$(curl -sS -o /tmp/manifest.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' "https://ghcr.io/v2/open-webui/open-webui/manifests/$LATEST")"
+          [[ "$CODE" == 200 ]] || { echo "GHCR tag $LATEST unavailable (HTTP $CODE)." >&2; exit 1; }
+          jq -e '[.manifests[]?.platform.architecture] | (index("amd64") != null) and (index("arm64") != null)' /tmp/manifest.json >/dev/null || { echo "Image not multi-arch." >&2; exit 1; }
+          {
+            echo "update=true"
+            echo "version=$LATEST"
+            echo "release_url=$RELEASE_URL"
+            echo "current=$CURRENT"
+          } >> "$GITHUB_OUTPUT"
+      - name: Update app version and changelog
+        if: steps.check.outputs.update == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+          RELEASE_URL: ${{ steps.check.outputs.release_url }}
+        run: |
+          set -euo pipefail
+          yq -i '.version = strenv(VERSION)' open-webui/config.yaml
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path('open-webui/CHANGELOG.md')
+          old = p.read_text()
+          marker = '# Journal des modifications\n\n'
+          entry = f"## {os.environ['VERSION']}\n- Mise à jour vers [Open WebUI {os.environ['VERSION']}]({os.environ['RELEASE_URL']}).\n\n"
+          p.write_text(marker + entry + old[len(marker):] if old.startswith(marker) else marker + entry + old)
+          PY
+      - name: Create pull request
+        if: steps.check.outputs.update == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.PAT_TOKEN || github.token }}
+          base: main
+          branch: auto-update/open-webui-${{ steps.check.outputs.version }}
+          delete-branch: true
+          title: "Mise à jour Open WebUI ${{ steps.check.outputs.current }} → ${{ steps.check.outputs.version }}"
+          body: |
+            Mise à jour automatique vers la dernière release stable d'Open WebUI.
+
+            Notes de version : ${{ steps.check.outputs.release_url }}
+
+            Image GHCR vérifiée (amd64 + arm64). À vous de fusionner ou non.
+          commit-message: "chore(open-webui): update to ${{ steps.check.outputs.version }}"
+          add-paths: |
+            open-webui/config.yaml
+            open-webui/CHANGELOG.md
