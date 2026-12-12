@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="100" viewBox="0 0 250 100">
+  <rect width="250" height="100" rx="16" fill="#1f2937"/>
+  <path d="M24 32a10 10 0 0 1 10-10h32a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H50L36 78V64h-2a10 10 0 0 1-10-10z" fill="#ffffff"/>
+  <circle cx="40" cy="43" r="4" fill="#1f2937"/>
+  <circle cx="50" cy="43" r="4" fill="#1f2937"/>
+  <circle cx="60" cy="43" r="4" fill="#1f2937"/>
+  <text x="92" y="58" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="#ffffff">Open WebUI</text>
+</svg>
