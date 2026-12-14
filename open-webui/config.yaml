@@ -16,3 +16,4 @@ webui: "http://[HOST]:[PORT:8080]"
 environment:
   DATA_DIR: /data
   WEBUI_SECRET_KEY_FILE: /data/.webui_secret_key
+  HF_HOME: /data/huggingface
