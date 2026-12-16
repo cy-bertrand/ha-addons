@@ -1,6 +1,6 @@
 name: Open WebUI
 description: Interface Web auto-hébergée pour interagir avec des modèles d'IA (OpenRouter, etc.).
-version: "v0.14.0-1"
+version: "v0.14.0-2"
 slug: open_webui
 url: https://github.com/open-webui/open-webui
 arch:
@@ -16,4 +16,19 @@ webui: "http://[HOST]:[PORT:8080]"
 environment:
   DATA_DIR: /data
   WEBUI_SECRET_KEY_FILE: /data/.webui_secret_key
-  HF_HOME: /data/huggingface
+  # Les caches doivent vivre dans /data (dossier persistant, hors couche du
+  # conteneur) : SENTENCE_TRANSFORMERS_HOME est lu explicitement par
+  # get_model_path() pour télécharger le modèle d'embeddings, HF_HOME seul ne
+  # suffit pas. Sans ces variables, l'image les place sous
+  # /app/backend/data/cache et tout est retéléchargé à chaque mise à jour.
+  HF_HOME: /data/cache/embedding/models
+  SENTENCE_TRANSFORMERS_HOME: /data/cache/embedding/models
+  TIKTOKEN_CACHE_DIR: /data/cache/tiktoken
+  WHISPER_MODEL_DIR: /data/cache/whisper/models
+# SQLite et le store vectoriel ne se copient pas proprement en cours d'écriture.
+backup: cold
+backup_exclude:
+  # Caches retéléchargés au besoin : inutile de les charrier dans chaque sauvegarde.
+  - cache/embedding
+  - cache/whisper
+  - cache/tiktoken
