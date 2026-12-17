@@ -21,10 +21,14 @@ jobs:
             label: Open WebUI
             repo: open-webui/open-webui
             image: open-webui/open-webui
+            # Pas de Dockerfile côté open-webui : ne lister que l'existant,
+            # sinon `git add` échoue et create-pull-request s'arrête.
+            files: open-webui/config.yaml, open-webui/CHANGELOG.md
           - app: open-terminal
             label: Open Terminal
             repo: open-webui/open-terminal
             image: open-webui/open-terminal
+            files: open-terminal/config.yaml, open-terminal/CHANGELOG.md, open-terminal/Dockerfile
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -117,23 +121,6 @@ jobs:
           new = marker + entry + old[len(marker):] if old.startswith(marker) else marker + entry + old
           changelog.write_text(new)
           PY
-      # create-pull-request fait échouer `git add` si un chemin listé n'existe pas
-      # (open-webui n'a pas de Dockerfile) : on ne liste que les fichiers présents.
-      - name: Determine files to commit
-        id: files
-        env:
-          APP: ${{ matrix.app }}
-        run: |
-          set -euo pipefail
-          {
-            echo 'paths<<EOF'
-            echo "$APP/config.yaml"
-            echo "$APP/CHANGELOG.md"
-            if [ -f "$APP/Dockerfile" ]; then
-              echo "$APP/Dockerfile"
-            fi
-            echo 'EOF'
-          } >> "$GITHUB_OUTPUT"
       - name: Create pull request
         if: steps.check.outputs.update == 'true'
         uses: peter-evans/create-pull-request@v8
@@ -150,4 +137,4 @@ jobs:
 
             Image GHCR vérifiée (amd64 + arm64), tag `${{ steps.check.outputs.image_tag }}`. À vous de fusionner ou non.
           commit-message: "chore(${{ matrix.app }}): update to ${{ steps.check.outputs.version }}"
-          add-paths: ${{ steps.files.outputs.paths }}
+          add-paths: ${{ matrix.files }}

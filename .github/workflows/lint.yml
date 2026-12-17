@@ -26,6 +26,44 @@ jobs:
         with:
           path: ./${{ matrix.app }}
 
+  options-schema:
+    name: Types d'options (schéma Supervisor)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Validate option schema types
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          import yaml
+
+          # Motif du Supervisor (supervisor/apps/options.py, RE_SCHEMA_ELEMENT) :
+          # pas d'espace toléré dans les plages, ex. int(1,600) et non int(1, 600).
+          ELEMENT = re.compile(
+              r'^(?:bool|email|url|port|device(?:\([a-z]+\))?|str(?:\(\d*,\d*\))?|'
+              r'password(?:\(\d*,\d*\))?|int(?:\(-?\d*,-?\d*\))?|'
+              r'float(?:\(-?\d*\.?\d*,-?\d*\.?\d*\))?|match\(.*\)|list\(.+\))\??$'
+          )
+
+          errors = []
+          for config in sorted(Path('.').glob('*/config.yaml')):
+              data = yaml.safe_load(config.read_text()) or {}
+              for key, spec in (data.get('schema') or {}).items():
+                  if not isinstance(spec, str) or not ELEMENT.match(spec):
+                      errors.append(f'{config}: schema.{key} = {spec!r}')
+
+          if errors:
+              print('\n'.join(errors))
+              print("\nCes types ne correspondent pas au motif attendu par le Supervisor : l'app est alors ignorée par la boutique.")
+              sys.exit(1)
+          print("Types d'options valides.")
+          PY
+
   shellcheck:
     name: ShellCheck
     runs-on: ubuntu-latest
