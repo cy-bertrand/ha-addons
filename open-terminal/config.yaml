@@ -7,8 +7,6 @@ arch:
   - amd64
   - aarch64
 init: false
-startup: application
-boot: auto
 timeout: 30
 # Port non publié par défaut : Open WebUI joint l'app par le réseau interne
 # (http://b4a4e55c-open-terminal:8000).

@@ -44,7 +44,7 @@ Chaque lundi, deux robots GitHub Actions vérifient la dernière version stable 
 
 Vous pouvez aussi les lancer à la main : onglet **Actions > Update apps > Run workflow**.
 
-**Dependabot** surveille par ailleurs les dépendances du dépôt (versions des actions GitHub utilisées dans les workflows, image de base du `Dockerfile` d'Open Terminal) et ouvre une PR hebdomadaire quand une mise à jour est disponible : voir `.github/dependabot.yml`.
+**Dependabot** met à jour les versions des actions GitHub utilisées dans les workflows : voir `.github/dependabot.yml`. Les versions des apps, elles, sont gérées par le robot ci-dessus.
 
 ## Qualité du code
 
@@ -72,7 +72,7 @@ open-terminal/
   translations/
   icon.svg
 .github/
-  dependabot.yml          # Mises à jour des actions et de l'image de base
+  dependabot.yml          # Mises à jour des actions GitHub
   workflows/
     auto-update.yml       # Robot de mise à jour hebdomadaire (les deux apps)
     lint.yml              # Vérification de la configuration et des scripts
