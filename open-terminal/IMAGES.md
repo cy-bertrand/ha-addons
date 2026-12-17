@@ -1,15 +1,25 @@
 # Icône et logo de l'app
 
-Home Assistant n'accepte que le format **PNG** pour l'affichage dans la boutique d'apps.
+Home Assistant n'accepte que le format **PNG** : un SVG n'est pas affiché dans la boutique.
 
-| Fichier à ajouter | Taille conseillée | Où l'afficher |
-|-------------------|-------------------|---------------|
+| Fichier | Taille | Où l'afficher |
+|---------|--------|---------------|
 | `open-terminal/icon.png` | 128 x 128 px | Liste des apps, vignette |
-| `open-terminal/logo.png` | environ 250 x 100 px | Page de l'app |
+| `open-terminal/logo.png` | 250 x 100 px | Page de l'app |
 
-## Conversion rapide
+## Génération automatique
 
-1. Ouvrez `icon.svg` dans un convertisseur en ligne (par exemple svgtopng.com) ou dans Inkscape.
+Les fichiers `icon.svg` et `logo.svg` sont les sources. Le workflow **Images**
+(`.github/workflows/images.yml`) convertit le SVG en PNG dès qu'un PNG est
+absent : il suffit de modifier un SVG et de pousser sur `main`.
+
+Après la création des PNG, rafraîchir la boutique d'apps dans Home Assistant
+(*⋮ > Rechercher des mises à jour*) : l'icône apparaît en quelques minutes.
+
+## Génération manuelle
+
+1. Ouvrez `icon.svg` / `logo.svg` dans un convertisseur en ligne (svgtopng.com)
+   ou dans Inkscape.
 2. Exportez en PNG aux tailles ci-dessus.
-3. Déposez `icon.png` (et `logo.png`) dans le dossier `open-terminal/` via GitHub : **Add file > Upload files**.
-4. Dans Home Assistant : rafraîchissez la boutique d'apps.
+3. Pour forcer une régénération : supprimez le PNG dans le dépôt, le workflow le
+   recrée au prochain passage ; ou lancez **Actions > Images > Run workflow**.
