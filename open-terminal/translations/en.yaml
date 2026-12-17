@@ -1,18 +1,18 @@
 configuration:
   api_key:
-    name: API key
-    description: Key expected by Open WebUI ("Authorization: Bearer" header). Leave empty to generate one on startup; it is printed in the log.
+    name: "API key"
+    description: "Key expected by Open WebUI ("Authorization: Bearer" header). Leave empty to generate one on startup; it is printed in the log."
   ha_access:
-    name: Home Assistant access
-    description: Exposes the Home Assistant URL and token to the terminal so the agent can read states and call services. Keep disabled unless you need it.
+    name: "Home Assistant access"
+    description: "Exposes the Home Assistant URL and token to the terminal so the agent can read states and call services. Keep disabled unless you need it."
   ha_token:
-    name: Home Assistant access token
-    description: Long-lived access token created in Home Assistant (Profile > Security > Long-lived access tokens). Required for the access to work.
+    name: "Home Assistant access token"
+    description: "Long-lived access token created in Home Assistant (Profile > Security > Long-lived access tokens). Required for the access to work."
   ha_url:
-    name: Home Assistant URL
-    description: Home Assistant API address as seen from the app. Default: http://homeassistant:8123
+    name: "Home Assistant URL"
+    description: "Home Assistant API address as seen from the app. Default: http://homeassistant:8123"
   execute_timeout:
-    name: Execute timeout (s)
-    description: Maximum runtime of a command started from the terminal.
+    name: "Execute timeout (s)"
+    description: "Maximum runtime of a command started from the terminal."
 network:
-  8000/tcp: Open Terminal API (only enable when needed)
+  8000/tcp: "Open Terminal API (only enable when needed)"

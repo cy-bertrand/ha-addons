@@ -1,18 +1,18 @@
 configuration:
   api_key:
-    name: Clé d'API
-    description: Clé attendue par Open WebUI (en-tête « Authorization: Bearer »). Laisser vide pour en générer une au démarrage, affichée dans le journal.
+    name: "Clé d'API"
+    description: "Clé attendue par Open WebUI (en-tête « Authorization: Bearer »). Laisser vide pour en générer une au démarrage, affichée dans le journal."
   ha_access:
-    name: Accès à Home Assistant
-    description: Expose l'URL et le jeton de Home Assistant au terminal, pour que l'agent puisse lire les états et appeler des services. À laisser désactivé en dehors d'un besoin précis.
+    name: "Accès à Home Assistant"
+    description: "Expose l'URL et le jeton de Home Assistant au terminal, pour que l'agent puisse lire les états et appeler des services. À laisser désactivé en dehors d'un besoin précis."
   ha_token:
-    name: Jeton d'accès Home Assistant
-    description: Jeton d'accès longue durée créé dans Home Assistant (Profil > Sécurité > Jetons d'accès longue durée). Requis pour que l'accès fonctionne.
+    name: "Jeton d'accès Home Assistant"
+    description: "Jeton d'accès longue durée créé dans Home Assistant (Profil > Sécurité > Jetons d'accès longue durée). Requis pour que l'accès fonctionne."
   ha_url:
-    name: URL de Home Assistant
-    description: Adresse de l'API de Home Assistant vue depuis l'app. Par défaut : http://homeassistant:8123
+    name: "URL de Home Assistant"
+    description: "Adresse de l'API de Home Assistant vue depuis l'app. Par défaut : http://homeassistant:8123"
   execute_timeout:
-    name: Délai d'exécution (s)
-    description: Durée maximale d'une commande lancée depuis le terminal.
+    name: "Délai d'exécution (s)"
+    description: "Durée maximale d'une commande lancée depuis le terminal."
 network:
-  8000/tcp: API Open Terminal (à n'activer que si nécessaire)
+  8000/tcp: "API Open Terminal (à n'activer que si nécessaire)"

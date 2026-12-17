@@ -11,6 +11,41 @@ permissions:
   contents: read
 
 jobs:
+  yaml-syntax:
+    name: Syntaxe YAML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Parse every YAML file
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+
+          import yaml
+
+          # Le Supervisor ignore silencieusement (ou presque) un fichier YAML
+          # invalide : traductions absentes des options, app invisible...
+          # Un `: ` non protégé dans une valeur non quotée suffit à casser le fichier.
+          errors = []
+          files = sorted(list(Path('.').glob('*/config.yaml'))
+                         + list(Path('.').glob('*/translations/*.yaml'))
+                         + list(Path('.').glob('*.yaml'))
+                         + list(Path('.').glob('.github/**/*.yml')))
+          for path in files:
+              try:
+                  yaml.safe_load(path.read_text())
+              except yaml.YAMLError as err:
+                  errors.append(f'{path}: {err}')
+
+          if errors:
+              print('\n'.join(errors))
+              sys.exit(1)
+          print(f'{len(files)} fichiers YAML valides.')
+          PY
+
   app-linter:
     name: Home Assistant app linter (${{ matrix.app }})
     runs-on: ubuntu-latest
