@@ -12,12 +12,25 @@ permissions:
 
 jobs:
   app-linter:
-    name: Home Assistant app linter
+    name: Home Assistant app linter (${{ matrix.app }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [open-webui, open-terminal]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Lint app
         uses: frenck/action-addon-linter@v2
         with:
-          path: ./open-webui
+          path: ./${{ matrix.app }}
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Lint shell scripts
+        run: shellcheck --shell=bash --severity=warning open-terminal/run.sh
