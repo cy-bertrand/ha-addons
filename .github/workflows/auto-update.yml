@@ -27,7 +27,7 @@ jobs:
             image: open-webui/open-terminal
     steps:
       - name: Checkout main
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: main
       - name: Install yq
@@ -117,6 +117,23 @@ jobs:
           new = marker + entry + old[len(marker):] if old.startswith(marker) else marker + entry + old
           changelog.write_text(new)
           PY
+      # create-pull-request fait échouer `git add` si un chemin listé n'existe pas
+      # (open-webui n'a pas de Dockerfile) : on ne liste que les fichiers présents.
+      - name: Determine files to commit
+        id: files
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          set -euo pipefail
+          {
+            echo 'paths<<EOF'
+            echo "$APP/config.yaml"
+            echo "$APP/CHANGELOG.md"
+            if [ -f "$APP/Dockerfile" ]; then
+              echo "$APP/Dockerfile"
+            fi
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
       - name: Create pull request
         if: steps.check.outputs.update == 'true'
         uses: peter-evans/create-pull-request@v8
@@ -133,7 +150,4 @@ jobs:
 
             Image GHCR vérifiée (amd64 + arm64), tag `${{ steps.check.outputs.image_tag }}`. À vous de fusionner ou non.
           commit-message: "chore(${{ matrix.app }}): update to ${{ steps.check.outputs.version }}"
-          add-paths: |
-            ${{ matrix.app }}/config.yaml
-            ${{ matrix.app }}/CHANGELOG.md
-            ${{ matrix.app }}/Dockerfile
+          add-paths: ${{ steps.files.outputs.paths }}

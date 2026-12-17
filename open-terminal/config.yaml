@@ -30,7 +30,9 @@ schema:
   ha_access: bool
   ha_token: password?
   ha_url: str?
-  execute_timeout: int(1, 600)
+  # Pas d'espace dans la plage : le Supervisor valide ce motif par
+  # expression régulière (int(min,max)), sinon l'app est rejetée.
+  execute_timeout: int(1,600)
 backup: cold
 backup_exclude:
   - home/.cache
