@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - open-webui/config.yaml
+      - open-webui/CHANGELOG.md
+      - open-terminal/config.yaml
+      - open-terminal/CHANGELOG.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: open-webui
+            label: Open WebUI
+          - app: open-terminal
+            label: Open Terminal
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # On ne publie une release que si la configuration de l'app est valide.
+      - name: Lint app
+        uses: frenck/action-addon-linter@v2
+        with:
+          path: ./${{ matrix.app }}
+
+      - name: Install yq
+        run: |
+          sudo curl -fsSL https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -o /usr/local/bin/yq
+          sudo chmod +x /usr/local/bin/yq
+
+      - name: Create tag and GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ matrix.app }}
+          LABEL: ${{ matrix.label }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(yq -r '.version' "$APP/config.yaml")"
+          TAG="$APP-$VERSION"
+          echo "App: $APP — version: $VERSION — tag: $TAG"
+
+          # Une release par version : si le tag existe déjà, on ne fait rien.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La release $TAG existe déjà : rien à faire."
+            exit 0
+          fi
+
+          # Notes de version : la section du CHANGELOG correspondant à cette version.
+          VERSION="$VERSION" APP="$APP" python3 - > /tmp/notes.md <<'PY'
+          import os
+          from pathlib import Path
+
+          version = os.environ['VERSION']
+          changelog = Path(os.environ['APP']) / 'CHANGELOG.md'
+
+          sections, current = [], None
+          for line in changelog.read_text().splitlines():
+              if line.startswith('## '):
+                  current = {'title': line[3:].strip(), 'body': []}
+                  sections.append(current)
+              elif current is not None:
+                  current['body'].append(line)
+
+          def pick():
+              # Correspondance exacte, puis suffixe de révision (« v0.14.0-2 »).
+              for section in sections:
+                  if section['title'] == version:
+                      return section
+              for section in sections:
+                  if section['title'].startswith(version + '-'):
+                      return section
+              return sections[0] if sections else None
+
+          section = pick()
+          body = '\n'.join(section['body']).strip() if section else ''
+          print(body)
+          PY
+
+          if [ ! -s /tmp/notes.md ]; then
+            echo "Mise à jour vers $LABEL $VERSION." > /tmp/notes.md
+          fi
+
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$LABEL $VERSION" \
+            --notes-file /tmp/notes.md

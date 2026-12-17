@@ -4,6 +4,7 @@
 
 [![Lint](https://github.com/cy-bertrand/ha-addons/actions/workflows/lint.yml/badge.svg)](https://github.com/cy-bertrand/ha-addons/actions/workflows/lint.yml)
 [![Mise à jour auto](https://github.com/cy-bertrand/ha-addons/actions/workflows/auto-update.yml/badge.svg)](https://github.com/cy-bertrand/ha-addons/actions/workflows/auto-update.yml)
+[![Release](https://github.com/cy-bertrand/ha-addons/actions/workflows/release.yml/badge.svg)](https://github.com/cy-bertrand/ha-addons/actions/workflows/release.yml)
 
 Ce dépôt fournit des **apps** (anciennement appelées « add-ons ») pour **Home Assistant OS**.
 
@@ -46,6 +47,12 @@ Vous pouvez aussi les lancer à la main : onglet **Actions > Update apps > Run w
 
 **Dependabot** met à jour les versions des actions GitHub utilisées dans les workflows : voir `.github/dependabot.yml`. Les versions des apps, elles, sont gérées par le robot ci-dessus.
 
+## Releases et tags
+
+À chaque fusion sur `main` qui modifie la version d'une app, le workflow **Release** crée le tag correspondant (`open-terminal-v0.19.3`, `open-webui-v0.14.0`) et une **GitHub Release** dont les notes sont extraites du `CHANGELOG.md` de l'app. Une version déjà publiée n'est jamais taguée deux fois : si le tag existe, le workflow s'arrête.
+
+Ces releases sont une trace lisible pour vous (historique, notifications, abonnements RSS) ; la mise à jour proposée dans Home Assistant, elle, reste pilotée par le champ `version` du `config.yaml`.
+
 ## Qualité du code
 
 À chaque *push* et *pull request*, le workflow **Lint** vérifie :
@@ -65,7 +72,7 @@ open-webui/
   icon.svg, logo.svg      # Sources des images (voir ci-dessous)
 open-terminal/
   config.yaml             # Configuration de l'app (options, ports, map)
-  Dockerfile              # Étend l'image officielle Open Terminal
+  Dockerfile              # Étend l'image officielle Open Terminal (tag épinglé)
   run.sh                  # Point d'entrée : options -> environnement, accès HA à la demande
   DOCS.md
   CHANGELOG.md
@@ -76,6 +83,7 @@ open-terminal/
   workflows/
     auto-update.yml       # Robot de mise à jour hebdomadaire (les deux apps)
     lint.yml              # Vérification de la configuration et des scripts
+    release.yml           # Tag + GitHub Release à chaque nouvelle version
 ```
 
 ## Icône et logo
