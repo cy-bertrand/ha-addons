@@ -78,19 +78,22 @@ jobs:
               elif current is not None:
                   current['body'].append(line)
 
-          def pick():
-              # Correspondance exacte, puis suffixe de révision (« v0.14.0-2 »).
-              for section in sections:
-                  if section['title'] == version:
-                      return section
-              for section in sections:
-                  if section['title'].startswith(version + '-'):
-                      return section
-              return sections[0] if sections else None
+          def matches(title):
+              # « v0.14.0 » ou une révision de cette version (« v0.14.0-2 »).
+              return title == version or title.startswith(version + '-')
 
-          section = pick()
-          body = '\n'.join(section['body']).strip() if section else ''
-          print(body)
+          section = None
+          if sections and matches(sections[0]['title']):
+              # La section en tête est la plus récente : elle porte les derniers
+              # changements, même si la révision (suffixe « -2 ») a été incrémentée.
+              section = sections[0]
+          if section is None:
+              for candidate in sections:
+                  if matches(candidate['title']):
+                      section = candidate
+                      break
+
+          print('\n'.join(section['body']).strip() if section else '')
           PY
 
           if [ ! -s /tmp/notes.md ]; then
