@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## v0.19.4
+- Corrige la racine des fichiers : le serveur démarre désormais **dans** le workspace (`/data/home`) au lieu de `/`. C'était la cause de l'échec du navigateur web (`PermissionError: '/.local'`), du dépôt de fichiers dans le chat et des notes vocales.
+- Le navigateur Chromium, le panneau fichiers, les pièces jointes et l'enregistrement audio sont de nouveau opérationnels.
+
 ## v0.19.3
 - Première version de l'app Open Terminal, basée sur la release stable v0.19.3 (variante complète, tag épinglé).
 - App isolée de Home Assistant : aucune permission Supervisor, aucun montage de `/config`.

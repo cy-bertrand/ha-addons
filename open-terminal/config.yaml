@@ -1,6 +1,6 @@
 name: Open Terminal
 description: Terminal et espace de travail pour agents IA (Open Terminal), à connecter à Open WebUI. Isolé de Home Assistant par défaut.
-version: "v0.19.3"
+version: "v0.19.4"
 slug: open_terminal
 url: https://github.com/open-webui/open-terminal
 arch:
