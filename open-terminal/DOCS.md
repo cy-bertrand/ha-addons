@@ -99,15 +99,18 @@ puis remets **Accès à Home Assistant** à faux et redémarre l'app.
 
 ## Ressources
 
-L'image `latest` est complète (Python scientifique, LibreOffice, LaTeX,
-Chromium, bureau XFCE, ffmpeg, Node.js, Docker CLI). Pour une empreinte légère,
-remplace `latest` par `slim` dans le `Dockerfile` — attention, la variante
-`slim` ne sait pas installer de paquets à chaud et n'embarque ni navigateur ni
-bureau.
+L'image par défaut (`0.19.x`) est complète : Python scientifique, LibreOffice,
+LaTeX, Chromium, bureau XFCE, ffmpeg, Node.js, Docker CLI. Pour une empreinte
+légère, remplace dans le `Dockerfile` le tag par sa variante `-slim`
+(`0.19.3-slim`) — attention, la variante `slim` ne sait pas installer de
+paquets à chaud et n'embarque ni navigateur ni bureau.
 
 ## Mises à jour
 
-Un robot GitHub Actions vérifie chaque lundi la dernière version stable
-d'Open Terminal et ouvre une *Pull Request*. Après fusion, Home Assistant
-propose la mise à jour dans **Paramètres > Apps** ; la reconstruction récupère
-alors la dernière image `latest`.
+La ligne `FROM` du `Dockerfile` est **épinglée** sur une version précise : une
+simple reconstruction ne fait donc pas bouger l'image. Un robot GitHub Actions
+vérifie chaque lundi la dernière version stable d'Open Terminal, contrôle que
+l'image correspondante est bien publiée (amd64 + arm64) puis ouvre une
+*Pull Request* qui aligne `config.yaml` (version), `CHANGELOG.md` et le tag du
+`Dockerfile`. Après fusion, Home Assistant propose la mise à jour dans
+**Paramètres > Apps**, avec les notes de version.

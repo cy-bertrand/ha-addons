@@ -1,8 +1,8 @@
 version: 2
 
-# Seules les actions GitHub sont versionnées dans ce dépôt (les images d'apps
-# sont suivies par .github/workflows/auto-update.yml, et le Dockerfile
-# d'open-terminal pointe volontairement sur le tag `latest`).
+# Seules les actions GitHub sont versionnées dans ce dépôt. Les versions des
+# apps (et le tag de l'image de base du Dockerfile d'open-terminal) sont
+# gérées par .github/workflows/auto-update.yml : Dependabot ferait doublon.
 updates:
   - package-ecosystem: github-actions
     directory: /
