@@ -1,7 +1,7 @@
 # Journal des modifications
 
 ## v0.19.3
-- Première version de l'app Open Terminal, basée sur la release stable v0.19.3 (image `latest`, variante complète).
+- Première version de l'app Open Terminal, basée sur la release stable v0.19.3 (variante complète, tag épinglé).
 - App isolée de Home Assistant : aucune permission Supervisor, aucun montage de `/config`.
 - Accès à Home Assistant **à la demande** : option `ha_access` + jeton d'accès longue durée, qui ajoute la commande `ha` dans le terminal (`ha states`, `ha call light.turn_on '{...}'`…).
 - Workspace persistant dans `/data/home` (lien depuis `/home/user`) : les fichiers survivent aux mises à jour de l'app.
