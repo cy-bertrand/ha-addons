@@ -56,9 +56,18 @@ jobs:
             exit 0
           fi
           TOKEN="$(curl -fsSL "https://ghcr.io/token?scope=repository:${IMAGE}:pull" | jq -er '.token')"
-          CODE="$(curl -sS -o /tmp/manifest.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' "https://ghcr.io/v2/${IMAGE}/manifests/$LATEST")"
-          [[ "$CODE" == 200 ]] || { echo "GHCR tag $LATEST unavailable (HTTP $CODE)." >&2; exit 1; }
-          jq -e '[.manifests[]?.platform.architecture] | (index("amd64") != null) and (index("arm64") != null)' /tmp/manifest.json >/dev/null || { echo "Image not multi-arch." >&2; exit 1; }
+          # Selon le projet, le tag de l'image est « vX.Y.Z » ou « X.Y.Z » : on essaie les deux.
+          OK=false
+          for TAG in "$LATEST" "${LATEST#v}"; do
+            CODE="$(curl -sS -o /tmp/manifest.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' "https://ghcr.io/v2/${IMAGE}/manifests/$TAG")"
+            if [[ "$CODE" == 200 ]]; then
+              jq -e '[.manifests[]?.platform.architecture] | (index("amd64") != null) and (index("arm64") != null)' /tmp/manifest.json >/dev/null || { echo "Image $TAG not multi-arch." >&2; exit 1; }
+              echo "Image tag vérifié : $TAG (amd64 + arm64)"
+              OK=true
+              break
+            fi
+          done
+          [[ "$OK" == true ]] || { echo "Aucun tag GHCR disponible pour $LATEST." >&2; exit 1; }
           {
             echo "update=true"
             echo "version=$LATEST"

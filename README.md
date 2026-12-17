@@ -12,6 +12,7 @@ Ce dépôt fournit des **apps** (anciennement appelées « add-ons ») pour **Ho
 | App | Description | Architectures |
 |-----|-------------|---------------|
 | [Open WebUI](open-webui/DOCS.md) | Interface Web d'IA auto-hébergée, à utiliser avec OpenRouter, derrière un reverse proxy comme NPMplus. | `amd64`, `aarch64` |
+| [Open Terminal](open-terminal/DOCS.md) | Terminal et espace de travail pour agents IA, à brancher sur Open WebUI. **Isolé de Home Assistant par défaut** ; accès à HA uniquement à la demande, via un jeton d'accès longue durée. | `amd64`, `aarch64` |
 
 ## Installation
 
@@ -25,22 +26,32 @@ Cliquez sur le bouton **Ajouter ce dépôt à Home Assistant** ci-dessus, puis c
 2. Menu **⋮ > Dépôts**.
 3. Collez l'adresse : `https://github.com/cy-bertrand/ha-addons`
 4. Cliquez sur **Ajouter**, puis fermez la fenêtre.
-5. Actualisez la boutique (**⋮ > Rechercher des mises à jour**) et ouvrez **Open WebUI**.
+5. Actualisez la boutique (**⋮ > Rechercher des mises à jour**) et ouvrez l'app voulue.
 6. Cliquez sur **Installer**, puis **Démarrer**.
 
 > Le premier téléchargement prend plusieurs minutes (image de quelques Go).
 
 ## Premier démarrage
 
-Ouvrez `http://IP_DE_HOME_ASSISTANT:8080` et **créez immédiatement votre compte** : le premier compte créé devient administrateur.
+- **Open WebUI** : ouvrez `http://IP_DE_HOME_ASSISTANT:8080` et **créez immédiatement votre compte** ; le premier compte créé devient administrateur.
+- **Open Terminal** : récupérez la clé d'API dans l'onglet **Journal**, puis branchez-la dans Open WebUI (URL `http://b4a4e55c-open-terminal:8000`).
 
-Détails (OpenRouter, NPMplus, sauvegardes) : voir la [documentation de l'app](open-webui/DOCS.md).
+Détails : [Open WebUI](open-webui/DOCS.md) · [Open Terminal](open-terminal/DOCS.md).
 
 ## Mises à jour automatiques
 
-Un robot GitHub Actions vérifie **chaque lundi** la dernière version stable d'Open WebUI. S'il en trouve une nouvelle, il ouvre une **Pull Request** : vous restez maître de la fusionner ou non. Une fois fusionnée, Home Assistant propose la mise à jour dans **Paramètres > Apps**.
+Chaque lundi, deux robots GitHub Actions vérifient la dernière version stable d'Open WebUI et d'Open Terminal. S'ils en trouvent une nouvelle, ils ouvrent une **Pull Request** : vous restez maître de la fusionner ou non. Une fois fusionnée, Home Assistant propose la mise à jour dans **Paramètres > Apps**.
 
-Vous pouvez aussi le lancer à la main : onglet **Actions > Update Open WebUI > Run workflow**.
+Vous pouvez aussi les lancer à la main : onglet **Actions > Update apps > Run workflow**.
+
+**Dependabot** surveille par ailleurs les dépendances du dépôt (versions des actions GitHub utilisées dans les workflows, image de base du `Dockerfile` d'Open Terminal) et ouvre une PR hebdomadaire quand une mise à jour est disponible : voir `.github/dependabot.yml`.
+
+## Qualité du code
+
+À chaque *push* et *pull request*, le workflow **Lint** vérifie :
+
+- la conformité des `config.yaml` au schéma des apps Home Assistant (`frenck/action-addon-linter`), pour chaque app ;
+- les scripts shell avec **ShellCheck** (`open-terminal/run.sh`).
 
 ## Structure du dépôt
 
@@ -52,15 +63,25 @@ open-webui/
   CHANGELOG.md            # Journal des modifications
   translations/           # Textes de l'interface (fr, en)
   icon.svg, logo.svg      # Sources des images (voir ci-dessous)
-.github/workflows/
-  auto-update.yml         # Robot de mise à jour hebdomadaire
-  lint.yml                # Vérification de la configuration
+open-terminal/
+  config.yaml             # Configuration de l'app (options, ports, map)
+  Dockerfile              # Étend l'image officielle Open Terminal
+  run.sh                  # Point d'entrée : options -> environnement, accès HA à la demande
+  DOCS.md
+  CHANGELOG.md
+  translations/
+  icon.svg
+.github/
+  dependabot.yml          # Mises à jour des actions et de l'image de base
+  workflows/
+    auto-update.yml       # Robot de mise à jour hebdomadaire (les deux apps)
+    lint.yml              # Vérification de la configuration et des scripts
 ```
 
 ## Icône et logo
 
-Home Assistant affiche `icon.png` (128x128) et `logo.png` (250x100 environ) placés dans le dossier `open-webui/`. Les sources `icon.svg` et `logo.svg` sont fournies ; voir `open-webui/IMAGES.md` pour la conversion en PNG.
+Home Assistant affiche `icon.png` (128x128) et `logo.png` (250x100 environ) placés dans le dossier de l'app. Les sources `icon.svg` et `logo.svg` sont fournies ; voir `open-webui/IMAGES.md` et `open-terminal/IMAGES.md` pour la conversion en PNG.
 
 ## Licence
 
-Ce dépôt (fichiers de configuration) est sous licence MIT. **Open WebUI** est un projet distinct, soumis à [sa propre licence](https://docs.openwebui.com/license) ; son nom et son logo appartiennent à ses auteurs.
+Ce dépôt (fichiers de configuration) est sous licence MIT. **Open WebUI** et **Open Terminal** sont des projets distincts, soumis à [leur propre licence](https://docs.openwebui.com/license) ; leurs noms et logos appartiennent à leurs auteurs.
