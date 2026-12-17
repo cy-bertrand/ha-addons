@@ -27,7 +27,7 @@ jobs:
             image: open-webui/open-terminal
     steps:
       - name: Checkout main
-        uses: actions/checkout@v7
+        uses: actions/checkout@v6
         with:
           ref: main
       - name: Install yq
@@ -64,6 +64,7 @@ jobs:
               jq -e '[.manifests[]?.platform.architecture] | (index("amd64") != null) and (index("arm64") != null)' /tmp/manifest.json >/dev/null || { echo "Image $TAG not multi-arch." >&2; exit 1; }
               echo "Image tag vérifié : $TAG (amd64 + arm64)"
               OK=true
+              FOUND_TAG="$TAG"
               break
             fi
           done
@@ -71,29 +72,50 @@ jobs:
           {
             echo "update=true"
             echo "version=$LATEST"
+            echo "image_tag=$FOUND_TAG"
             echo "release_url=$RELEASE_URL"
             echo "current=$CURRENT"
           } >> "$GITHUB_OUTPUT"
-      - name: Update app version and changelog
+      - name: Update app version, image tag and changelog
         if: steps.check.outputs.update == 'true'
         env:
           APP: ${{ matrix.app }}
           LABEL: ${{ matrix.label }}
+          IMAGE: ${{ matrix.image }}
           VERSION: ${{ steps.check.outputs.version }}
+          IMAGE_TAG: ${{ steps.check.outputs.image_tag }}
           RELEASE_URL: ${{ steps.check.outputs.release_url }}
         run: |
           set -euo pipefail
           yq -i '.version = strenv(VERSION)' "$APP/config.yaml"
           python3 - <<'PY'
           import os
+          import re
           from pathlib import Path
-          app, label = os.environ['APP'], os.environ['LABEL']
-          version, url = os.environ['VERSION'], os.environ['RELEASE_URL']
-          p = Path(app) / 'CHANGELOG.md'
-          old = p.read_text()
+          app = os.environ['APP']
+          label = os.environ['LABEL']
+          image = os.environ['IMAGE']
+          version = os.environ['VERSION']
+          image_tag = os.environ['IMAGE_TAG']
+          url = os.environ['RELEASE_URL']
+
+          # Dockerfile d'app construite localement (open-terminal) : on épingle
+          # la ligne FROM sur le tag vérifié, jamais sur « latest ».
+          dockerfile = Path(app) / 'Dockerfile'
+          if dockerfile.exists():
+              text = dockerfile.read_text()
+              pattern = re.compile(rf'^FROM\s+{re.escape(image)}:\S+', re.MULTILINE)
+              text, count = pattern.subn(f'FROM {image}:{image_tag}', text)
+              if count:
+                  dockerfile.write_text(text)
+                  print(f'{dockerfile}: FROM {image}:{image_tag}')
+
+          changelog = Path(app) / 'CHANGELOG.md'
+          old = changelog.read_text()
           marker = '# Journal des modifications\n\n'
-          entry = f"## {version}\n- Mise à jour vers [{label} {version}]({url}).\n\n"
-          p.write_text(marker + entry + old[len(marker):] if old.startswith(marker) else marker + entry + old)
+          entry = f'## {version}\n- Mise à jour vers [{label} {version}]({url}).\n\n'
+          new = marker + entry + old[len(marker):] if old.startswith(marker) else marker + entry + old
+          changelog.write_text(new)
           PY
       - name: Create pull request
         if: steps.check.outputs.update == 'true'
@@ -109,8 +131,9 @@ jobs:
 
             Notes de version : ${{ steps.check.outputs.release_url }}
 
-            Image GHCR vérifiée (amd64 + arm64). À vous de fusionner ou non.
+            Image GHCR vérifiée (amd64 + arm64), tag `${{ steps.check.outputs.image_tag }}`. À vous de fusionner ou non.
           commit-message: "chore(${{ matrix.app }}): update to ${{ steps.check.outputs.version }}"
           add-paths: |
             ${{ matrix.app }}/config.yaml
             ${{ matrix.app }}/CHANGELOG.md
+            ${{ matrix.app }}/Dockerfile
