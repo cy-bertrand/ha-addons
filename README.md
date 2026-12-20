@@ -47,9 +47,9 @@ Chaque lundi :
 - deux robots GitHub Actions vérifient la dernière version stable d'Open WebUI et d'Open Terminal ;
 - **Renovate** (`renovate.json`) vérifie les mises à jour de Vaultwarden ainsi que des images de base et dépendances associées.
 
-S'ils trouvent une nouvelle version, ils ouvrent une **Pull Request** : vous restez maître de la fusionner ou non. Une fois fusionnée, Home Assistant propose la mise à jour dans **Paramètres > Apps**.
+S'ils trouvent une nouvelle version, ils ouvrent une **Pull Request**. Une fois fusionnée, Home Assistant propose la mise à jour dans **Paramètres > Apps**.
 
-Vous pouvez aussi lancer le workflow GitHub Actions à la main : onglet **Actions > Update apps > Run workflow**.
+Il est également possible de lancer le workflow GitHub Actions à la main : onglet **Actions > Update apps > Run workflow**.
 
 **Dependabot** met à jour les versions des actions GitHub utilisées dans les workflows : voir `.github/dependabot.yml`.
 
@@ -57,7 +57,7 @@ Vous pouvez aussi lancer le workflow GitHub Actions à la main : onglet **Action
 
 À chaque fusion sur `main` qui modifie la version d'une app, le workflow **Release** crée le tag correspondant (`open-terminal-v0.19.3`, `open-webui-v0.14.0`, `vaultwarden-v1.37.5`) et une **GitHub Release** dont les notes sont extraites du `CHANGELOG.md` de l'app. Une version déjà publiée n'est jamais taguée deux fois : si le tag existe, le workflow s'arrête.
 
-Ces releases sont une trace lisible pour vous (historique, notifications, abonnements RSS) ; la mise à jour proposée dans Home Assistant, elle, reste pilotée par le champ `version` du `config.yaml`.
+Ces releases sont une trace lisible - (historique, notifications, abonnements RSS) ; la mise à jour proposée dans Home Assistant, elle, reste pilotée par le champ `version` du `config.yaml`.
 
 ## Qualité du code
 
