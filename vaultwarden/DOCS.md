@@ -22,8 +22,7 @@ email, bank, and other important accounts. USE A PASSWORD MANAGER!
 The installation of this app is pretty straightforward and not different in
 comparison to installing any other Home Assistant app.
 
-1. open the app on your Home
-   Assistant instance.
+1. open the app on your Home Assistant instance.
 1. Click the "Install" button to install the app.
 1. Start the "Vaultwarden" app.
 1. Check the logs of the "Vaultwarden" app to see if everything
@@ -110,8 +109,6 @@ To set the limit, you can use this setting: 10MB would be `10485760`.
   `Cannot read property 'importKey'`. To solve this problem, you need to enable
   SSL and access the web interface using HTTPS.
 
-
-
 ## Support
 
 Got questions?
@@ -155,6 +152,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-en/releases
+
 [semver]: https://semver.org/spec/v2.0.0.html
 [vaultwarden]: https://github.com/dani-garcia/vaultwarden

@@ -14,6 +14,7 @@ Ce dépôt fournit des **apps** (anciennement appelées « add-ons ») pour **Ho
 |-----|-------------|---------------|
 | [Open WebUI](open-webui/DOCS.md) | Interface Web d'IA auto-hébergée, à utiliser avec OpenRouter, derrière un reverse proxy comme NPMplus. | `amd64`, `aarch64` |
 | [Open Terminal](open-terminal/DOCS.md) | Terminal et espace de travail pour agents IA, à brancher sur Open WebUI. **Isolé de Home Assistant par défaut** ; accès à HA uniquement à la demande, via un jeton d'accès longue durée. | `amd64`, `aarch64` |
+| [Vaultwarden](vaultwarden/DOCS.md) | Gestionnaire de mots de passe open-source compatible Bitwarden (serveur léger en Rust). | `amd64`, `aarch64` |
 
 ## Installation
 
@@ -36,20 +37,25 @@ Cliquez sur le bouton **Ajouter ce dépôt à Home Assistant** ci-dessus, puis c
 
 - **Open WebUI** : ouvrez `http://IP_DE_HOME_ASSISTANT:8080` et **créez immédiatement votre compte** ; le premier compte créé devient administrateur.
 - **Open Terminal** : récupérez la clé d'API dans l'onglet **Journal**, puis branchez-la dans Open WebUI (URL `http://b4a4e55c-open-terminal:8000`).
+- **Vaultwarden** : ouvrez `https://IP_DE_HOME_ASSISTANT:7277` (ou `http://` si SSL est désactivé) ; le jeton d'administration temporaire est affiché dans l'onglet **Journal** lors du premier démarrage.
 
-Détails : [Open WebUI](open-webui/DOCS.md) · [Open Terminal](open-terminal/DOCS.md).
+Détails : [Open WebUI](open-webui/DOCS.md) · [Open Terminal](open-terminal/DOCS.md) · [Vaultwarden](vaultwarden/DOCS.md).
 
 ## Mises à jour automatiques
 
-Chaque lundi, deux robots GitHub Actions vérifient la dernière version stable d'Open WebUI et d'Open Terminal. S'ils en trouvent une nouvelle, ils ouvrent une **Pull Request** : vous restez maître de la fusionner ou non. Une fois fusionnée, Home Assistant propose la mise à jour dans **Paramètres > Apps**.
+Chaque lundi :
+- deux robots GitHub Actions vérifient la dernière version stable d'Open WebUI et d'Open Terminal ;
+- **Renovate** (`renovate.json`) vérifie les mises à jour de Vaultwarden ainsi que des images de base et dépendances associées.
 
-Vous pouvez aussi les lancer à la main : onglet **Actions > Update apps > Run workflow**.
+S'ils trouvent une nouvelle version, ils ouvrent une **Pull Request** : vous restez maître de la fusionner ou non. Une fois fusionnée, Home Assistant propose la mise à jour dans **Paramètres > Apps**.
 
-**Dependabot** met à jour les versions des actions GitHub utilisées dans les workflows : voir `.github/dependabot.yml`. Les versions des apps, elles, sont gérées par le robot ci-dessus.
+Vous pouvez aussi lancer le workflow GitHub Actions à la main : onglet **Actions > Update apps > Run workflow**.
+
+**Dependabot** met à jour les versions des actions GitHub utilisées dans les workflows : voir `.github/dependabot.yml`.
 
 ## Releases et tags
 
-À chaque fusion sur `main` qui modifie la version d'une app, le workflow **Release** crée le tag correspondant (`open-terminal-v0.19.3`, `open-webui-v0.14.0`) et une **GitHub Release** dont les notes sont extraites du `CHANGELOG.md` de l'app. Une version déjà publiée n'est jamais taguée deux fois : si le tag existe, le workflow s'arrête.
+À chaque fusion sur `main` qui modifie la version d'une app, le workflow **Release** crée le tag correspondant (`open-terminal-v0.19.3`, `open-webui-v0.14.0`, `vaultwarden-v1.37.5`) et une **GitHub Release** dont les notes sont extraites du `CHANGELOG.md` de l'app. Une version déjà publiée n'est jamais taguée deux fois : si le tag existe, le workflow s'arrête.
 
 Ces releases sont une trace lisible pour vous (historique, notifications, abonnements RSS) ; la mise à jour proposée dans Home Assistant, elle, reste pilotée par le champ `version` du `config.yaml`.
 
@@ -64,6 +70,7 @@ Ces releases sont une trace lisible pour vous (historique, notifications, abonne
 
 ```
 repository.yaml           # Description du dépôt
+renovate.json             # Configuration Renovate (mises à jour hebdomadaires)
 open-webui/
   config.yaml             # Configuration de l'app
   DOCS.md                 # Documentation (onglet Documentation)
@@ -78,10 +85,16 @@ open-terminal/
   CHANGELOG.md
   translations/
   icon.svg
+vaultwarden/
+  config.yaml             # Configuration de l'app
+  Dockerfile              # Build multi-étapes (Vaultwarden + interface web)
+  DOCS.md                 # Documentation
+  CHANGELOG.md            # Journal des modifications
+  rootfs/                 # Scripts s6-overlay et configuration NGINX
 .github/
   dependabot.yml          # Mises à jour des actions GitHub
   workflows/
-    auto-update.yml       # Robot de mise à jour hebdomadaire (les deux apps)
+    auto-update.yml       # Robot de mise à jour hebdomadaire (Open WebUI & Open Terminal)
     lint.yml              # Vérification de la configuration et des scripts
     release.yml           # Tag + GitHub Release à chaque nouvelle version
 ```
@@ -92,4 +105,4 @@ Home Assistant affiche `icon.png` (128x128) et `logo.png` (250x100 environ) plac
 
 ## Licence
 
-Ce dépôt (fichiers de configuration) est sous licence MIT. **Open WebUI** et **Open Terminal** sont des projets distincts, soumis à [leur propre licence](https://docs.openwebui.com/license) ; leurs noms et logos appartiennent à leurs auteurs.
+Ce dépôt (fichiers de configuration) est sous licence MIT. **Open WebUI**, **Open Terminal** et **Vaultwarden** sont des projets distincts, soumis à leur propre licence ; leurs noms et logos appartiennent à leurs auteurs.
