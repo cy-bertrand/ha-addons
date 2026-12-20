@@ -9,6 +9,8 @@ on:
       - open-webui/CHANGELOG.md
       - open-terminal/config.yaml
       - open-terminal/CHANGELOG.md
+      - vaultwarden/config.yaml
+      - vaultwarden/CHANGELOG.md
   workflow_dispatch:
 
 permissions:
@@ -30,6 +32,8 @@ jobs:
             label: Open WebUI
           - app: open-terminal
             label: Open Terminal
+          - app: vaultwarden
+            label: Vaultwarden
     steps:
       - name: Checkout
         uses: actions/checkout@v7
