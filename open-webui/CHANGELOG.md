@@ -1,5 +1,8 @@
 # Journal des modifications
 
+## v0.14.3
+- Mise à jour vers [Open WebUI v0.14.3](https://github.com/open-webui/open-webui/releases/tag/v0.14.3).
+
 ## v0.14.1
 - Mise à jour vers [Open WebUI v0.14.1](https://github.com/open-webui/open-webui/releases/tag/v0.14.1).
 
