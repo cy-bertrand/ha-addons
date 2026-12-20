@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "schedule": [
+    "before 7am on monday"
+  ],
+  "timezone": "Europe/Paris",
+  "ignorePaths": [
+    "open-webui/**",
+    "open-terminal/**"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^vaultwarden/config\\.yaml$/"
+      ],
+      "matchStrings": [
+        "version:\\s*\"(?<currentValue>.*?)\""
+      ],
+      "depNameTemplate": "vaultwarden/server",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^vaultwarden/build\\.yaml$/"
+      ],
+      "matchStrings": [
+        ":\\s*(?<depName>ghcr\\.io/hassio-addons/debian-base):(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}
