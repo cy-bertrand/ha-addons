@@ -38,26 +38,20 @@ comparison to installing any other Home Assistant app.
    show it again!**
 
 
-To migrate from the Offcial HA Community App :
 
-Official app running (so directories are accesibles through docker)
+**To migrate from the Offcial HA Community App :**
 
-copy the data into a temp directory
+Official app running (so directories are accesibles through docker), copy the data into a temp directory
 ```
 mkdir -p /tmp/vaultwarden-backup
 docker cp app_a0d7b954_bitwarden:/data/. /tmp/vaultwarden-backup/
 ```
-stop the official app
+stop the official app and start the new app
 ```
 ha apps stop a0d7b954_bitwarden
-```
-start the temporary new app
-```
 ha apps start b4a4e55c_vaultwarden
 ```
-(wait 2 minutes the be sure the docker starts)
-
-copy the data backup to the new app
+(wait 2 minutes the be sure the docker starts) then, copy the data backup to the new app
 ```
 docker cp /tmp/vaultwarden-backup/. app_b4a4e55c_vaultwarden:/data/
 ```
