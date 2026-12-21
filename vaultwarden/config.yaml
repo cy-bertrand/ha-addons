@@ -1,6 +1,6 @@
 ---
 name: Vaultwarden
-version: "1.37.5"
+version: "1.38.0"
 slug: vaultwarden
 description: Open source password management solution
 url: https://github.com/dani-garcia/vaultwarden
