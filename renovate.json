@@ -8,6 +8,14 @@
     "open-webui/**",
     "open-terminal/**"
   ],
+  "packageRules": [
+    {
+      "matchPackageNames": [
+        "vaultwarden/server"
+      ],
+      "groupName": "vaultwarden-server"
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
@@ -18,16 +26,6 @@
         "version:\\s*\"(?<currentValue>.*?)\""
       ],
       "depNameTemplate": "vaultwarden/server",
-      "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^vaultwarden/build\\.yaml$/"
-      ],
-      "matchStrings": [
-        ":\\s*(?<depName>ghcr\\.io/hassio-addons/debian-base):(?<currentValue>\\S+)"
-      ],
       "datasourceTemplate": "docker"
     }
   ]
