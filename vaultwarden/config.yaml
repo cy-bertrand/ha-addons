@@ -15,6 +15,9 @@ ports_description:
   7277/tcp: Vaultwarden Web interface
 map:
   - ssl
+# Vaultwarden stocke ses donnees dans une base SQLite (/data/db.sqlite3) :
+# une sauvegarde a chaud peut la copier en pleine ecriture.
+backup: cold
 options:
   ssl: true
   certfile: fullchain.pem
