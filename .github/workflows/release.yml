@@ -30,10 +30,13 @@ jobs:
         include:
           - app: open-webui
             label: Open WebUI
+            upstream: https://github.com/open-webui/open-webui/releases/tag
           - app: open-terminal
             label: Open Terminal
+            upstream: https://github.com/open-webui/open-terminal/releases/tag
           - app: vaultwarden
             label: Vaultwarden
+            upstream: https://github.com/dani-garcia/vaultwarden/releases/tag
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -54,6 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APP: ${{ matrix.app }}
           LABEL: ${{ matrix.label }}
+          UPSTREAM: ${{ matrix.upstream }}
         shell: bash
         run: |
           set -euo pipefail
@@ -102,7 +106,37 @@ jobs:
           PY
 
           if [ ! -s /tmp/notes.md ]; then
-            echo "Mise à jour vers $LABEL $VERSION." > /tmp/notes.md
+            BASE_VERSION="${VERSION%%-*}"
+            cat <<EOF > /tmp/notes.md
+          - Mise à jour de $LABEL vers la version $VERSION.
+          - Notes de version officielles : $UPSTREAM/$BASE_VERSION
+          EOF
+
+            # Mise à jour automatique du CHANGELOG.md pour Home Assistant
+            VERSION="$VERSION" APP="$APP" python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          version = os.environ['VERSION']
+          changelog_path = Path(os.environ['APP']) / 'CHANGELOG.md'
+          notes = Path('/tmp/notes.md').read_text().strip()
+          content = changelog_path.read_text()
+
+          new_section = f"## {version}\n\n{notes}\n\n"
+          if content.startswith('# '):
+              first_nl = content.find('\n')
+              updated = content[:first_nl + 1] + '\n' + new_section + content[first_nl + 1:].lstrip('\n')
+          else:
+              updated = new_section + content.lstrip('\n')
+
+          changelog_path.write_text(updated)
+          PY
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$APP/CHANGELOG.md"
+            git commit -m "chore($APP): update CHANGELOG.md for $VERSION [skip ci]"
+            git push
           fi
 
           gh release create "$TAG" \
