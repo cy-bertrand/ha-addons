@@ -3,7 +3,7 @@
 ## 1.38.0
 
 - Mise à jour de **Vaultwarden** vers la version `1.38.0` ([notes de release officielles](https://github.com/dani-garcia/vaultwarden/releases/tag/1.38.0)).
-- correction du bot poir qu'il intègre le bump de verdion également dans le dockerfile.
+- Correction du bot pour qu'il intègre également le changement de version dans le `Dockerfile`.
 
 ## 1.37.5
 

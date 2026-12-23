@@ -1,5 +1,28 @@
 # This App is a copy of the HA Community App to have a quickly update version of the app as the community app is not updated quickly enough to ensure continuity
 
+**To migrate from the Official HA Community App** (slug `a0d7b954_bitwarden`, this app's slug is `b4a4e55c_vaultwarden`):
+
+With the official app running (so its directories are accessible through Docker), copy the data into a temp directory
+```
+mkdir -p /tmp/vaultwarden-backup
+docker cp app_a0d7b954_bitwarden:/data/. /tmp/vaultwarden-backup/
+```
+stop the official app and start the new app
+```
+ha apps stop a0d7b954_bitwarden
+ha apps start b4a4e55c_vaultwarden
+```
+(wait 2 minutes to be sure the Docker container has started) then, copy the data backup to the new app
+```
+docker cp /tmp/vaultwarden-backup/. app_b4a4e55c_vaultwarden:/data/
+```
+restart the new app
+```
+ha apps restart b4a4e55c_vaultwarden
+```
+
+
+
 # Home Assistant Community App: Vaultwarden
 
 Bitwarden is an open-source password manager that can store sensitive
@@ -39,26 +62,6 @@ comparison to installing any other Home Assistant app.
 
 
 
-**To migrate from the Offcial HA Community App :**
-
-Official app running (so directories are accesibles through docker), copy the data into a temp directory
-```
-mkdir -p /tmp/vaultwarden-backup
-docker cp app_a0d7b954_bitwarden:/data/. /tmp/vaultwarden-backup/
-```
-stop the official app and start the new app
-```
-ha apps stop a0d7b954_bitwarden
-ha apps start b4a4e55c_vaultwarden
-```
-(wait 2 minutes the be sure the docker starts) then, copy the data backup to the new app
-```
-docker cp /tmp/vaultwarden-backup/. app_b4a4e55c_vaultwarden:/data/
-```
-restart the new app
-```
-ha apps restart b4a4e55c_vaultwarden
-```
 
 ## Configuration
 

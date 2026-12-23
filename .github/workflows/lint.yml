@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [open-webui, open-terminal]
+        app: [open-webui, open-terminal, vaultwarden]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
