@@ -65,10 +65,17 @@ jobs:
           TAG="$APP-$VERSION"
           echo "App: $APP — version: $VERSION — tag: $TAG"
 
-          # Une release par version : si le tag existe déjà, on ne fait rien.
+          # Une release par version : si la release existe déjà, on ne fait rien.
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "La release $TAG existe déjà : rien à faire."
             exit 0
+          fi
+
+          # La release a été supprimée mais le tag existe encore : on le supprime
+          # pour qu'il soit recréé sur le commit courant par gh release create.
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Le tag $TAG existe sans release : suppression."
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG"
           fi
 
           # Notes de version : la section du CHANGELOG correspondant à cette version.
