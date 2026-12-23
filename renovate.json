@@ -3,9 +3,6 @@
   "extends": [
     "config:recommended"
   ],
-  "schedule": [
-    "before 7am on monday"
-  ],
   "timezone": "Europe/Paris",
   "ignorePaths": [
     "open-webui/**",
