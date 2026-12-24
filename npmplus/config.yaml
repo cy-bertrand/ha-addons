@@ -1,7 +1,7 @@
 ---
 name: NPMplus
 description: Reverse proxy nginx avec interface web (NPMplus) — HTTP/3, Let's Encrypt, bouncer CrowdSec et WAF AppSec.
-version: "2026.12.19-r1"
+version: "1.0.0"
 slug: npmplus
 url: https://github.com/ZoeyVid/NPMplus
 
@@ -12,13 +12,9 @@ arch:
 startup: services
 boot: auto
 
-# Le Supervisor vérifie que l'interface répond encore sur son port et redémarre
-# l'app sinon. tcp:// et non https:// : l'interface parle HTTPS avec un
-# certificat auto-signé.
-watchdog: "tcp://[HOST]:[PORT:81]"
+# Pas de clé watchdog : l'image amont déclare déjà un HEALTHCHECK
+# (healthcheck.sh), que le Supervisor utilise.
 
-# Lecture seule : run.sh interroge la liste des apps pour retrouver le nom
-# d'hôte du conteneur CrowdSec quand crowdsec_lapi_url vaut « auto » (ou « app »).
 hassio_api: true
 
 # L'image amont embarque tini comme init : HA ne doit pas en ajouter un second.
