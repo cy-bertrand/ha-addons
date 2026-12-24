@@ -1,10 +1,10 @@
 # Open Terminal
 
+![Open Terminal](logo.png)
+
 Terminal et espace de travail pour agents IA, à connecter à **Open WebUI**.
 L'app est **isolée de Home Assistant par défaut** : aucune permission Supervisor, aucun accès à
 `/config`.
-
-![Architecture Open Terminal](illustration.svg)
 
 ## Points clés
 

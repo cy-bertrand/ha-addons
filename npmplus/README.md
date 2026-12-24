@@ -1,9 +1,9 @@
 # NPMplus
 
+![NPMplus](logo.png)
+
 Reverse proxy nginx avec interface web, taillé pour Home Assistant OS : certificats Let's Encrypt
 automatiques, HTTP/3 (QUIC), bouncer CrowdSec, WAF AppSec, filtrage par pays et statistiques GoAccess.
-
-![Architecture NPMplus](illustration.svg)
 
 ## Points clés
 

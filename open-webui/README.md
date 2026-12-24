@@ -1,9 +1,9 @@
 # Open WebUI
 
+![Open WebUI](logo.png)
+
 Interface de chat auto-hébergée pour échanger avec des modèles d'IA depuis Home Assistant :
 OpenRouter, Ollama ou toute API compatible OpenAI.
-
-![Architecture Open WebUI](illustration.svg)
 
 ## Points clés
 

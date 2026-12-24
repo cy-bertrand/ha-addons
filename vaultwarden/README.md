@@ -1,9 +1,9 @@
 # Vaultwarden
 
+![Vaultwarden](logo.png)
+
 Gestionnaire de mots de passe libre et compatible Bitwarden, à héberger chez soi pour un usage
 personnel ou familial.
-
-![Architecture Vaultwarden](illustration.svg)
 
 ## Points clés
 
