@@ -85,11 +85,17 @@ jobs:
               r'float(?:\(-?\d*\.?\d*,-?\d*\.?\d*\))?|match\(.*\)|list\(.+\))\??$'
           )
 
+          def valid_type(spec):
+              # Un type liste s'ecrit en YAML sous forme de liste a un element : - str
+              if isinstance(spec, list):
+                  return len(spec) == 1 and isinstance(spec[0], str) and bool(ELEMENT.match(spec[0]))
+              return isinstance(spec, str) and bool(ELEMENT.match(spec))
+
           errors = []
           for config in sorted(Path('.').glob('*/config.yaml')):
               data = yaml.safe_load(config.read_text()) or {}
               for key, spec in (data.get('schema') or {}).items():
-                  if not isinstance(spec, str) or not ELEMENT.match(spec):
+                  if not valid_type(spec):
                       errors.append(f'{config}: schema.{key} = {spec!r}')
 
           if errors:
