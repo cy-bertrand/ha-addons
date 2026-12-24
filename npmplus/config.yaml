@@ -10,7 +10,6 @@ arch:
   - aarch64
 
 startup: services
-boot: auto
 
 # Pas de clé watchdog : l'image amont déclare déjà un HEALTHCHECK
 # (healthcheck.sh), que le Supervisor utilise.
