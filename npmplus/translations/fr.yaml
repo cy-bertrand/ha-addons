@@ -1,0 +1,139 @@
+configuration:
+  TZ:
+    name: "Fuseau horaire"
+    description: "Fuseau horaire du conteneur, par exemple Europe/Brussels. Sert aux journaux, au renouvellement des certificats et à la rotation des journaux."
+  acme_email:
+    name: "Adresse e-mail ACME"
+    description: "Adresse pour Let's Encrypt (les avertissements d'expiration y arrivent). Facultative pour Let's Encrypt, requise pour ZeroSSL et Google Public CA."
+  acme_profile:
+    name: "Profil ACME"
+    description: "Durée de vie des certificats Let's Encrypt. « shortlived » dure environ 6 jours (défaut NPMplus), « classic » les 90 jours habituels. Les durées courtes sont plus sûres mais ne tolèrent pas de longue panne de renouvellement."
+  initial_admin_email:
+    name: "E-mail de l'administrateur initial"
+    description: "Utilisé uniquement au tout premier démarrage pour créer le premier compte. Vide : admin@example.org."
+  initial_admin_password:
+    name: "Mot de passe administrateur initial"
+    description: "Utilisé uniquement au tout premier démarrage. Vide : NPMplus génère un mot de passe aléatoire et l'affiche dans le journal de l'app."
+  http_port:
+    name: "Port HTTP"
+    description: "Port du trafic non chiffré. Défaut 80 ; le changer casse le défi HTTP de Let's Encrypt."
+  https_port:
+    name: "Port HTTPS"
+    description: "Port du trafic chiffré, TCP et UDP (HTTP/3). Défaut 443."
+  admin_port:
+    name: "Port de l'interface web"
+    description: "Port de l'interface NPMplus. Défaut 81. Toujours en HTTPS avec un certificat auto-signé."
+  disable_ipv6:
+    name: "Désactiver IPv6"
+    description: "Empêche nginx d'écouter sur IPv6. À n'activer que si le réseau n'a pas d'IPv6."
+  disable_h3_quic:
+    name: "Désactiver HTTP/3"
+    description: "Coupe QUIC sur UDP 443. Utile seulement si le routeur ne sait pas rediriger UDP 443."
+  enable_mptcp:
+    name: "Activer Multipath TCP"
+    description: "Active MPTCP. Nécessite un noyau avec le support MPTCP."
+  logrotate:
+    name: "Écrire les journaux d'accès"
+    description: "Écrit les journaux d'accès et d'erreur dans /data/nginx/logs et les fait tourner chaque jour. Requis pour CrowdSec et GoAccess."
+  logrotations:
+    name: "Fichiers de journal à conserver"
+    description: "Nombre de journaux tournés conservés avant suppression."
+  error_log_level:
+    name: "Niveau du journal d'erreur"
+    description: "À partir de quel niveau nginx écrit dans le journal d'erreur. « warn » est le bon défaut ; « info » journalise chaque changement de worker et remplit le journal et le disque."
+  share_logs:
+    name: "Miroir des journaux dans /share"
+    description: "Range les journaux dans /share/npmplus/logs pour qu'ils soient lisibles via Samba."
+  log_to_stdout:
+    name: "Journaux dans le log de l'app"
+    description: "Recopie aussi le journal d'accès vers la sortie du conteneur. Nécessaire si CrowdSec lit les journaux par journald."
+  goaccess:
+    name: "Statistiques GoAccess"
+    description: "Active le tableau de bord GoAccess sur son propre port HTTPS (91), et non sous /goaccess de l'interface. Ce port n'a aucune authentification."
+  goaccess_listen_localhost:
+    name: "GoAccess sur localhost seulement"
+    description: "Lie le tableau de bord à 127.0.0.1 au lieu de toutes les adresses. Recommandé, car le port 91 est sans protection et montre les IP des visiteurs et toutes les URL. Pour y accéder, crée un proxy host avec une liste d'accès pointant sur 127.0.0.1:91. Le désactiver le rend lisible depuis tout le réseau local sur https://IP_DE_HA:91."
+  trust_ip:
+    name: "IP de confiance"
+    description: "Liste, séparée par des espaces, d'adresses ou de sous-réseaux de proxys amont dont nginx peut accepter l'en-tête X-Forwarded-For."
+  trust_cloudflare:
+    name: "Faire confiance à Cloudflare"
+    description: "Récupère les plages d'adresses Cloudflare et accepte leur en-tête X-Forwarded-For. À n'activer que si Cloudflare est réellement devant."
+  crowdsec_enabled:
+    name: "Activer le bouncer CrowdSec"
+    description: "Active le bouncer nginx : bloque les requêtes des IP bannies par ton instance CrowdSec. Nécessite un moteur CrowdSec en marche (par ex. l'app CrowdSec officielle) ; sans lui, l'option ne fait rien."
+  crowdsec_lapi_url:
+    name: "URL de la LAPI CrowdSec"
+    description: "Adresse de l'API CrowdSec. Si CrowdSec tourne comme app, utilise son nom d'hôte de conteneur, par ex. http://424ccef4-crowdsec:8080 — pas une IP de conteneur, qui change à chaque redémarrage."
+  crowdsec_api_key:
+    name: "Clé du bouncer CrowdSec"
+    description: "Résultat de « cscli bouncers add npmplus » dans ton instance CrowdSec."
+  crowdsec_appsec_url:
+    name: "URL AppSec CrowdSec"
+    description: "Adresse du point d'accès AppSec/WAF, par ex. http://424ccef4-crowdsec:7422 — même hôte que la LAPI. Vide si AppSec ne tourne pas."
+  crowdsec_fallback_remediation:
+    name: "Mesure de secours"
+    description: "Ce que fait le bouncer quand il ne peut pas appliquer une décision de CrowdSec : type de décision inconnu, ou « captcha » demandé sans captcha configuré. « bypass » laisse passer, « ban » bloque, « captcha » affiche le défi. « default » garde le défaut de l'image, actuellement « ban ». En cas de panne complète de CrowdSec cette option ne s'applique pas : le bouncer laisse alors tout passer et se rétablit seul dès que CrowdSec répond."
+  crowdsec_appsec_failure_action:
+    name: "Comportement quand AppSec échoue"
+    description: "Ce qui se passe quand la requête AppSec elle-même échoue (délai dépassé, AppSec injoignable, par ex. pendant le redémarrage de l'app CrowdSec). « passthrough » laisse passer la requête sans contrôle, « deny » la bloque. Le défaut de l'image est « deny », qui bloque TOUT le temps du redémarrage de CrowdSec ; c'est pourquoi l'app met « passthrough » ici."
+  crowdsec_retry_minutes:
+    name: "Attente de CrowdSec après le démarrage"
+    description: "Home Assistant démarre les apps sans ordre fixe. Si CrowdSec n'est pas encore prêt au démarrage de NPMplus, le bouncer resterait éteint jusqu'au prochain redémarrage. Pendant ce nombre de minutes, l'app redemande toutes les 30 secondes en arrière-plan puis active le bouncer. 0 désactive ces tentatives."
+  crowdsec_retry_restart:
+    name: "Redémarrer l'app quand CrowdSec revient"
+    description: "S'applique dans deux cas : au démarrage, si CrowdSec ne tournait pas encore (un rechargement de nginx n'active visiblement pas le bouncer) ; et en cours de route, si CrowdSec redémarre (mise à jour, redémarrage de l'app) — le bouncer reste alors bloqué jusqu'à un redémarrage de NPMplus. Dans les deux cas l'app se redémarre dès que CrowdSec répond à nouveau (au plus toutes les 5 minutes en cours de route, un second redémarrage est différé). Désactivé, il faut redémarrer à la main."
+  crowdsec_captcha_provider:
+    name: "Fournisseur de captcha"
+    description: "Affiche une page de défi au lieu d'un blocage sec pour les décisions de type « captcha ». « off » désactive le captcha. Cloudflare Turnstile est gratuit et ne piste pas les utilisateurs."
+  crowdsec_captcha_site_key:
+    name: "Clé publique du captcha"
+    description: "Clé publique du fournisseur choisi."
+  crowdsec_captcha_secret_key:
+    name: "Clé secrète du captcha"
+    description: "Clé secrète du fournisseur choisi."
+  geo_mode:
+    name: "Filtre par pays"
+    description: "Interrupteur principal : « block » bloque les pays listés plus bas, « allow » n'admet qu'eux, « off » désactive tout (la présélection et la liste n'ont alors aucun effet). Agit dans nginx et s'applique donc dès la première requête. Les changements de ces options ne prennent effet qu'après redémarrage de l'app."
+  geo_preset:
+    name: "Présélection"
+    description: "« high_risk » ajoute 16 pays d'un coup (CN, RU, KP, IR, PK, BD, VN, MY, TH, PH, NG, GH, ZA, AR, CO, EG), environ 38 000 plages d'adresses. Les grands pays d'Internet avec beaucoup de vrais utilisateurs sont volontairement exclus. Prévu pour « block » uniquement. Les pays listés plus bas s'y ajoutent."
+  geo_countries:
+    name: "Pays"
+    description: "Codes pays à deux lettres, un par ligne, par exemple cn ou ru. Fusionnés avec la présélection, doublons retirés. Les plages d'adresses viennent du projet ipverse/country-ip-blocks et ne demandent aucun compte MaxMind."
+  geo_exempt_hosts:
+    name: "Noms d'hôte exemptés"
+    description: "Noms d'hôte auxquels le filtre ne s'applique pas, un par ligne. Utile pour des services à joindre depuis l'étranger, par ex. home.example.com."
+  geo_deny_ips:
+    name: "Adresses IP bloquées"
+    description: "Adresses ou plages CIDR, une par ligne, par ex. 203.0.113.7 ou 203.0.113.0/24. S'applique indépendamment du pays, même avec le filtre par pays désactivé, et aussi aux noms d'hôte exemptés."
+  geo_allow_ips:
+    name: "Adresses IP autorisées"
+    description: "Adresses ou plages auxquelles le filtre par pays ne s'applique jamais, une par ligne. Utile pour ta propre adresse ou un service de supervision situé dans un pays bloqué."
+  geo_refresh_hours:
+    name: "Rafraîchir les listes (heures)"
+    description: "Fréquence de retéléchargement des listes de pays. 0 désactive le rafraîchissement. Sans rafraîchissement, les listes finissent par bloquer les mauvaises personnes."
+  geo_deny_action:
+    name: "Réponse au blocage par pays"
+    description: "Applicable UNIQUEMENT au blocage par pays et à la liste d'adresses bloquées. Les blocages CrowdSec, AppSec, listes d'accès ou du backend répondent toujours 403. « 403 » renvoie une page de blocage modifiable dans /data/geoip/blocked.html. « 444 » ferme la connexion sans réponse."
+  geo_log_country:
+    name: "Journaliser le pays"
+    description: "Écrit les requêtes bloquées avec leur pays d'origine dans /data/nginx/logs/blocked.log, pour voir après quelques semaines quels pays contribuent vraiment. Coûte environ 4 Mo de mémoire pour une seconde table de correspondance."
+  nginx_worker_processes:
+    name: "Processus worker nginx"
+    description: "Nombre de workers nginx. « auto » (défaut) suit le nombre de cœurs CPU."
+  nginx_worker_connections:
+    name: "Connexions par worker"
+    description: "Nombre maximal de connexions simultanées par processus worker."
+  cookie_secret:
+    name: "Secret des cookies"
+    description: "Clé statique des cookies de connexion. Vide, une nouvelle est générée à chaque redémarrage : il faut alors se reconnecter à chaque fois."
+  extra_env:
+    name: "Variables d'environnement supplémentaires"
+    description: "Autres variables NPMplus au format KEY=VALUE, une par ligne. Toutes les variables sont listées dans le compose.yaml du projet NPMplus."
+network:
+  80/tcp: "HTTP (défi ACME, redirection vers HTTPS)"
+  443/tcp: "HTTPS"
+  443/udp: "HTTP/3 (QUIC)"
+  81/tcp: "Interface web NPMplus (HTTPS)"
+  91/tcp: "Statistiques GoAccess (HTTPS, sans authentification)"

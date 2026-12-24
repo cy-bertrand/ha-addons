@@ -15,6 +15,7 @@ Ce dépôt fournit des **apps** (anciennement appelées « add-ons ») pour **Ho
 | [Open WebUI](open-webui/DOCS.md) | Interface Web d'IA auto-hébergée, à utiliser avec OpenRouter, derrière un reverse proxy comme NPMplus. | `amd64`, `aarch64` |
 | [Open Terminal](open-terminal/DOCS.md) | Terminal et espace de travail pour agents IA, à brancher sur Open WebUI. **Isolé de Home Assistant par défaut** ; accès à HA uniquement à la demande, via un jeton d'accès longue durée. | `amd64`, `aarch64` |
 | [Vaultwarden](vaultwarden/DOCS.md) | Gestionnaire de mots de passe open-source compatible Bitwarden (serveur léger en Rust). | `amd64`, `aarch64` |
+| [NPMplus](npmplus/DOCS.md) | Reverse proxy nginx avec interface web : HTTP/3, Let's Encrypt, bouncer CrowdSec, WAF AppSec, filtrage par pays. | `amd64`, `aarch64` |
 
 ## Installation
 
@@ -38,18 +39,21 @@ Cliquez sur le bouton **Ajouter ce dépôt à Home Assistant** ci-dessus, puis c
 - **Open WebUI** : ouvrez `http://IP_DE_HOME_ASSISTANT:8080` et **créez immédiatement votre compte** ; le premier compte créé devient administrateur.
 - **Open Terminal** : récupérez la clé d'API dans l'onglet **Journal**, puis branchez-la dans Open WebUI (URL `http://b4a4e55c-open-terminal:8000`).
 - **Vaultwarden** : ouvrez `https://IP_DE_HOME_ASSISTANT:7277` (ou `http://` si SSL est désactivé) ; le jeton d'administration temporaire est affiché dans l'onglet **Journal** lors du premier démarrage.
+- **NPMplus** : ouvrez `https://IP_DE_HOME_ASSISTANT:81` (certificat auto-signé) ; le mot de passe administrateur est celui de l'option `initial_admin_password`, ou celui généré au premier démarrage et affiché dans l'onglet **Journal**.
 
-Détails : [Open WebUI](open-webui/DOCS.md) · [Open Terminal](open-terminal/DOCS.md) · [Vaultwarden](vaultwarden/DOCS.md).
+Détails : [Open WebUI](open-webui/DOCS.md) · [Open Terminal](open-terminal/DOCS.md) · [Vaultwarden](vaultwarden/DOCS.md) · [NPMplus](npmplus/DOCS.md).
 
 ## Mises à jour automatiques
 
 Chaque lundi :
-- deux robots GitHub Actions vérifient la dernière version stable d'Open WebUI et d'Open Terminal ;
+- trois robots GitHub Actions vérifient la dernière version stable d'Open WebUI, d'Open Terminal et de NPMplus ;
 - **Renovate** (`renovate.json`) vérifie les mises à jour de Vaultwarden ainsi que des images de base et dépendances associées.
 
 S'ils trouvent une nouvelle version, ils ouvrent une **Pull Request**. Une fois fusionnée, Home Assistant propose la mise à jour dans **Paramètres > Apps**.
 
 Il est également possible de lancer le workflow GitHub Actions à la main : onglet **Actions > Update apps > Run workflow**.
+
+Pour **NPMplus**, un second robot hebdomadaire (`watch-npmplus-upstream.yml`) surveille aussi le dépôt de l'app d'origine (LuckyTriple7/HA-AddOns) : s'il y a du nouveau dans les scripts ou les options, il ouvre une **issue** pour examen. Les changements de version de NPMplus sont gérés par le robot de mise à jour.
 
 **Dependabot** met à jour les versions des actions GitHub utilisées dans les workflows : voir `.github/dependabot.yml`.
 
@@ -64,7 +68,7 @@ Ces releases sont une trace lisible - (historique, notifications, abonnements RS
 À chaque *push* et *pull request*, le workflow **Lint** vérifie :
 
 - la conformité des `config.yaml` au schéma des apps Home Assistant (`frenck/action-addon-linter`), pour chaque app ;
-- les scripts shell avec **ShellCheck** (`open-terminal/run.sh`).
+- les scripts shell avec **ShellCheck** (`open-terminal/run.sh`, `npmplus/run.sh`, `npmplus/selftest.sh`).
 
 ## Structure du dépôt
 
@@ -85,6 +89,15 @@ open-terminal/
   CHANGELOG.md
   translations/
   icon.svg
+npmplus/
+  config.yaml             # Configuration de l'app (options, ports, map)
+  Dockerfile              # Image NPMplus épinglée + point d'entrée de l'app
+  run.sh                  # Point d'entrée (options, journaux, CrowdSec, anti-usurpation d'IP)
+  selftest.sh             # Auto-test de l'app
+  DOCS.md
+  CHANGELOG.md
+  translations/           # Textes de l'interface (fr, en)
+  icon.png, logo.png      # Images (issues du projet NPMplus)
 vaultwarden/
   config.yaml             # Configuration de l'app
   Dockerfile              # Build multi-étapes (Vaultwarden + interface web)
@@ -95,6 +108,8 @@ vaultwarden/
   dependabot.yml          # Mises à jour des actions GitHub
   workflows/
     auto-update.yml       # Robot de mise à jour hebdomadaire (Open WebUI & Open Terminal)
+    update-npmplus.yml    # Robot de mise à jour hebdomadaire de NPMplus
+    watch-npmplus-upstream.yml  # Veille hebdomadaire du dépôt amont de NPMplus
     lint.yml              # Vérification de la configuration et des scripts
     release.yml           # Tag + GitHub Release à chaque nouvelle version
 ```
@@ -105,4 +120,4 @@ Home Assistant affiche `icon.png` (128x128) et `logo.png` (250x100 environ) plac
 
 ## Licence
 
-Ce dépôt (fichiers de configuration) est sous licence MIT. **Open WebUI**, **Open Terminal** et **Vaultwarden** sont des projets distincts, soumis à leur propre licence ; leurs noms et logos appartiennent à leurs auteurs.
+Ce dépôt (fichiers de configuration) est sous licence MIT. **Open WebUI**, **Open Terminal**, **Vaultwarden** et **NPMplus** sont des projets distincts, soumis à leur propre licence ; leurs noms et logos appartiennent à leurs auteurs. Voir `npmplus/LICENSE.md` pour le détail.

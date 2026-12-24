@@ -1,0 +1,150 @@
+name: Veille amont NPMplus
+
+# Surveille le dépôt de l'app d'origine (LuckyTriple7/HA-AddOns, dossier npmplus/) :
+# si run.sh, selftest.sh, config.yaml (hors ligne version) ou les traductions
+# changent, une issue est ouverte pour examen. Les bumps de version de NPMplus
+# ne déclenchent rien : ils sont gérés par update-npmplus.yml.
+
+on:
+  schedule:
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  watch:
+    name: Veille dépôt amont
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Compare upstream files
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+
+          UPSTREAM = 'LuckyTriple7/HA-AddOns'
+          TRACKED = [
+              'npmplus/run.sh',
+              'npmplus/selftest.sh',
+              'npmplus/config.yaml',
+              'npmplus/translations/en.yaml',
+              'npmplus/translations/de.yaml',
+          ]
+          STATE = Path('.github/upstream-npmplus.json')
+          TOKEN = os.environ['GH_TOKEN']
+
+          def get(url, raw=False):
+              req = urllib.request.Request(url, headers={
+                  'Authorization': f'Bearer {TOKEN}',
+                  'Accept': 'application/vnd.github+json',
+              })
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  data = resp.read()
+              return data if raw else json.loads(data)
+
+          def fingerprint(path, text):
+              lines = text.replace('\r\n', '\n').split('\n')
+              if path.endswith('config.yaml'):
+                  # Le bump de version amont ne compte pas ici.
+                  lines = [l for l in lines if not l.startswith('version:')]
+              return hashlib.sha256('\n'.join(lines).encode()).hexdigest()
+
+          state = json.loads(STATE.read_text()) if STATE.exists() else {'files': {}, 'commit': ''}
+
+          new_files = {}
+          for path in TRACKED:
+              raw = get(f'https://raw.githubusercontent.com/{UPSTREAM}/main/{path}', raw=True)
+              new_files[path] = fingerprint(path, raw.decode('utf-8', 'replace'))
+
+          changed = sorted(p for p in TRACKED if state.get('files', {}).get(p) != new_files[p])
+
+          head = get(f'https://api.github.com/repos/{UPSTREAM}/commits?path=npmplus&per_page=1')[0]['sha']
+
+          out = os.environ.get('GITHUB_OUTPUT')
+          def emit(key, value):
+              with open(out, 'a') as fh:
+                  fh.write(f'{key}={value}\n')
+
+          if not changed:
+              print('Aucun changement de fond en amont.')
+              emit('changed', 'false')
+              raise SystemExit(0)
+
+          print('Fichiers changés :', ', '.join(changed))
+          emit('changed', 'true')
+          emit('files', ','.join(changed))
+
+          # Commits amont depuis la dernière veille (pour le corps de l'issue)
+          commits_md = []
+          base = state.get('commit')
+          if base and base != head:
+              try:
+                  cmp = get(f'https://api.github.com/repos/{UPSTREAM}/compare/{base}...{head}')
+                  for c in cmp.get('commits', [])[-30:]:
+                      sha = c['sha'][:8]
+                      title = c['commit']['message'].splitlines()[0]
+                      date = c['commit']['committer']['date'][:10]
+                      commits_md.append(f'- `{sha}` {date} — {title}')
+              except Exception as exc:  # compare peut échouer (historique réécrit)
+                  commits_md.append(f'- (comparaison indisponible : {exc})')
+          else:
+              commits_md.append(f'- commit amont courant : `{head[:8]}`')
+
+          body = [
+              'Le dépôt **LuckyTriple7/HA-AddOns** (app npmplus) a changé depuis la dernière veille.',
+              '',
+              'Fichiers modifiés :',
+          ]
+          body += [f'- `{p}`' for p in changed]
+          body.append('')
+          body.append('Commits amont :')
+          body += commits_md or ['- (aucun détail)']
+          body.append('')
+          body.append(f'Comparaison : https://github.com/{UPSTREAM}/compare/{base}...{head}' if base else f'Dépôt : https://github.com/{UPSTREAM}')
+          Path('/tmp/issue.md').write_text('\n'.join(body) + '\n')
+
+          # L'état n'avance que parce qu'une issue va être ouverte juste après.
+          STATE.write_text(json.dumps(
+              {'commit': head, 'files': new_files}, indent=2) + '\n')
+          PY
+
+      - name: Create issue
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: ${{ steps.check.outputs.files }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh label create upstream --color '5319E7' --description 'Changement dans le dépôt amont' 2>/dev/null || true
+          gh issue create \
+            --title "NPMplus amont : nouveautés à examiner ($(echo "$FILES" | tr ',' ' '))" \
+            --body-file /tmp/issue.md \
+            --label upstream
+
+      - name: Commit state
+        if: steps.check.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .github/upstream-npmplus.json
+          git commit -m 'chore(npmplus): état de la veille amont [skip ci]' || exit 0
+          git push

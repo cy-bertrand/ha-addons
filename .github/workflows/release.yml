@@ -9,6 +9,8 @@ on:
       - open-webui/CHANGELOG.md
       - open-terminal/config.yaml
       - open-terminal/CHANGELOG.md
+      - npmplus/config.yaml
+      - npmplus/CHANGELOG.md
       - vaultwarden/config.yaml
       - vaultwarden/CHANGELOG.md
   workflow_dispatch:
@@ -34,6 +36,9 @@ jobs:
           - app: open-terminal
             label: Open Terminal
             upstream: https://github.com/open-webui/open-terminal/releases/tag
+          - app: npmplus
+            label: NPMplus
+            upstream: https://github.com/ZoeyVid/NPMplus/releases/tag
           - app: vaultwarden
             label: Vaultwarden
             upstream: https://github.com/dani-garcia/vaultwarden/releases/tag
