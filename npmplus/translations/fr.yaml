@@ -94,10 +94,10 @@ configuration:
     description: "Clé secrète du fournisseur choisi."
   geo_mode:
     name: "Filtre par pays"
-    description: '"Interrupteur principal : « block » bloque les pays listés plus bas, « allow » n'admet qu'eux, « off » désactive tout (la présélection et la liste n'ont alors aucun effet). Agit dans nginx et s'applique donc dès la première requête. Les changements de ces options ne prennent effet qu'après redémarrage de l'app."'
+    description: "Interrupteur principal : « block » bloque les pays listés plus bas, « allow » n'admet qu'eux, « off » désactive tout (la présélection et la liste n'ont alors aucun effet). Agit dans nginx et s'applique donc dès la première requête. Les changements de ces options ne prennent effet qu'après redémarrage de l'app."
   geo_preset:
     name: "Présélection"
-    description: '"« high_risk » ajoute 16 pays d'un coup (CN, RU, KP, IR, PK, BD, VN, MY, TH, PH, NG, GH, ZA, AR, CO, EG), environ 38 000 plages d'adresses. Les grands pays d'Internet avec beaucoup de vrais utilisateurs sont volontairement exclus. Prévu pour « block » uniquement. Les pays listés plus bas s'y ajoutent."'
+    description: "« high_risk » ajoute 16 pays d'un coup (CN, RU, KP, IR, PK, BD, VN, MY, TH, PH, NG, GH, ZA, AR, CO, EG), environ 38 000 plages d'adresses. Les grands pays d'Internet avec beaucoup de vrais utilisateurs sont volontairement exclus. Prévu pour « block » uniquement. Les pays listés plus bas s'y ajoutent."
   geo_countries:
     name: "Pays"
     description: "Codes pays à deux lettres, un par ligne, par exemple cn ou ru. Fusionnés avec la présélection, doublons retirés. Les plages d'adresses viennent du projet ipverse/country-ip-blocks et ne demandent aucun compte MaxMind."
@@ -115,7 +115,7 @@ configuration:
     description: "Fréquence de retéléchargement des listes de pays. 0 désactive le rafraîchissement. Sans rafraîchissement, les listes finissent par bloquer les mauvaises personnes."
   geo_deny_action:
     name: "Réponse au blocage par pays"
-    description: '"Applicable UNIQUEMENT au blocage par pays et à la liste d'adresses bloquées. Les blocages CrowdSec, AppSec, listes d'accès ou du backend répondent toujours 403. « 403 » renvoie une page de blocage modifiable dans /data/geoip/blocked.html. « 444 » ferme la connexion sans réponse."'
+    description: "Applicable UNIQUEMENT au blocage par pays et à la liste d'adresses bloquées. Les blocages CrowdSec, AppSec, listes d'accès ou du backend répondent toujours 403. « 403 » renvoie une page de blocage modifiable dans /data/geoip/blocked.html. « 444 » ferme la connexion sans réponse."
   geo_log_country:
     name: "Journaliser le pays"
     description: "Écrit les requêtes bloquées avec leur pays d'origine dans /data/nginx/logs/blocked.log, pour voir après quelques semaines quels pays contribuent vraiment. Coûte environ 4 Mo de mémoire pour une seconde table de correspondance."
