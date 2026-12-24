@@ -1,0 +1,10 @@
+{
+  "commit": "690896abba9ea0d4ab9552b6998dfb39f58312cf",
+  "files": {
+    "npmplus/run.sh": "450e1d294a9ca1ff09dc148fbf2072c2ef114d28e649afe0219e0f3a24571f4d",
+    "npmplus/selftest.sh": "e3ec3682fc03a49d3ee2cc81300a3761f8edd306118ee53e8e6185e06aa9d3e1",
+    "npmplus/config.yaml": "9e42b88bc5aeac5f8b46627fdd60b669e84bc1d50cb0ae37d65535a76c43688d",
+    "npmplus/translations/en.yaml": "daaa39589406415a2b4aff6401c014c5db772596f94a66811de28c8991443c37",
+    "npmplus/translations/de.yaml": "4374f1d9bf3c29ae9d5a9c70c4f6a4f70cd56622dc49c4240bc4ec211fc5c30d"
+  }
+}
