@@ -2,9 +2,10 @@
 
 ![NPMplus](logo.png)
 
-Reverse proxy nginx avec interface web, taillé pour Home Assistant OS : certificats Let's Encrypt
+Reverse proxy NGINX avec interface web, taillé pour Home Assistant OS : certificats Let's Encrypt
 automatiques, HTTP/3 (QUIC), bouncer CrowdSec, WAF AppSec, filtrage par pays et statistiques GoAccess.
 
+Config basée sur LuckySeven
 ## Points clés
 
 | | |
