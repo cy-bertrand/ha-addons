@@ -18,7 +18,6 @@ OpenRouter, Ollama ou toute API compatible OpenAI.
 
 - Un chat web multi-modèles : un seul endroit pour OpenRouter, Ollama ou n'importe quelle API OpenAI.
 - Les fichiers envoyés, l'historique et les réglages sont conservés dans `/data` et donc sauvegardés avec Home Assistant.
-- Les sessions survivent aux mises à jour (la clé de session est dans `/data/.webui_secret_key`).
 - Peut servir de cerveau à des outils : Open Terminal (exécution de commandes), etc.
 
 ## Démarrage rapide
@@ -32,6 +31,7 @@ OpenRouter, Ollama ou toute API compatible OpenAI.
 1. Crée une clé sur OpenRouter.
 2. Dans Open WebUI : **Paramètres admin > Connexions**.
 3. Ajoute une connexion compatible OpenAI : `https://openrouter.ai/api/v1` + ta clé.
+ou alors via une des fonctions pipe disponibles dans le magasin Open WebUI
 
 ## Derrière un reverse proxy
 
