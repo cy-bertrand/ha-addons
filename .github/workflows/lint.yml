@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [open-webui, open-terminal, vaultwarden]
+        app: [open-webui, open-terminal, npmplus, vaultwarden]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -106,4 +106,4 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Lint shell scripts
-        run: shellcheck --shell=bash --severity=warning open-terminal/run.sh
+        run: shellcheck --shell=bash --severity=warning open-terminal/run.sh npmplus/run.sh npmplus/selftest.sh
