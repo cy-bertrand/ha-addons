@@ -6,7 +6,8 @@
   "timezone": "Europe/Paris",
   "ignorePaths": [
     "open-webui/**",
-    "open-terminal/**"
+    "open-terminal/**",
+    "npmplus/**"
   ],
   "packageRules": [
     {
