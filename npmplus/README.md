@@ -1,12 +1,9 @@
 # NPMplus
 
-![NPMplus](logo.png)
+![NPMplus](https://raw.githubusercontent.com/cy-bertrand/ha-addons/main/npmplus/logo.png)
 
-Reverse proxy NGINX avec interface web, taillé pour Home Assistant OS : certificats Let's Encrypt
+Reverse proxy nginx avec interface web, taillé pour Home Assistant OS : certificats Let's Encrypt
 automatiques, HTTP/3 (QUIC), bouncer CrowdSec, WAF AppSec, filtrage par pays et statistiques GoAccess.
-
-NPMplus : ZoeyVid/NPMplus — AGPL-3.0-or-later.
-et config basée sur celle LuckyTriple7/HA-AddOns
 
 ## Points clés
 
@@ -20,11 +17,10 @@ et config basée sur celle LuckyTriple7/HA-AddOns
 
 ## Ce que ça apporte
 
-- Un seul port 443 pour tous tes services avec TLS géré par NPMplus.
-- Certificats renouvelés automatiquement.
+- Un seul port 443 pour tous tes services (Home Assistant, Vaultwarden, Open WebUI…) avec TLS terminé par NPMplus.
+- Certificats renouvelés automatiquement (profil `shortlived` ~6 jours ou `classic` 90 jours).
 - Une interface web pour créer les hôtes virtuels, sans écrire de nginx.
 - Bouncer CrowdSec et WAF AppSec : chaque requête est vérifiée avant d'atteindre le service.
-- Géoblocage
 - La vraie IP cliente est préservée : les plages privées ne sont pas des proxys de confiance, l'en-tête `X-Forwarded-For` ne peut pas être usurpé.
 
 ## Démarrage rapide
@@ -50,7 +46,5 @@ dans l'onglet **Documentation**.
 ## Basé sur
 
 [NPMplus](https://github.com/ZoeyVid/NPMplus) (AGPL-3.0-or-later), avec une couche Home Assistant
-(lecture des options, journaux, bouncer).
-
-Le détail des adaptations est dans l'onglet
+(lecture des options, journaux, bouncer). Le détail des adaptations est dans l'onglet
 **Documentation**.
