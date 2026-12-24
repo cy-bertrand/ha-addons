@@ -1,10 +1,10 @@
 # Open Terminal
 
-![Open Terminal](logo.png)
+![Open Terminal](https://raw.githubusercontent.com/cy-bertrand/ha-addons/main/open-terminal/logo.png)
 
 Terminal et espace de travail pour agents IA, à connecter à **Open WebUI**.
 L'app est **isolée de Home Assistant par défaut** : aucune permission Supervisor, aucun accès à
-`/config` mais peut y être connectée facilement.
+`/config`.
 
 ## Points clés
 
@@ -27,6 +27,9 @@ L'app est **isolée de Home Assistant par défaut** : aucune permission Supervis
 2. Installe **Open Terminal** puis démarre l'app.
 3. Récupère la **clé d'API** dans l'onglet **Journal**, ou choisis-la dans les options.
 4. Dans Open WebUI, ajoute l'outil Terminal avec l'URL `http://b4a4e55c-open-terminal:8000` et cette clé.
+
+> Le préfixe `b4a4e55c-` est l'empreinte de l'URL du dépôt : si tu ajoutes le dépôt avec une autre URL
+> (barre oblique finale, `.git`…), l'empreinte change. Le détail est dans l'onglet **Documentation**.
 
 ## Accès à Home Assistant (optionnel)
 

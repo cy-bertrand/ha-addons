@@ -1,6 +1,6 @@
 # Vaultwarden
 
-![Vaultwarden](logo.png)
+![Vaultwarden](https://raw.githubusercontent.com/cy-bertrand/ha-addons/main/vaultwarden/logo.png)
 
 Gestionnaire de mots de passe libre et compatible Bitwarden, à héberger chez soi pour un usage
 personnel ou familial.
