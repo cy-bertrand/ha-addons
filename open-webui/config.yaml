@@ -2,7 +2,7 @@ name: Open WebUI
 description: Interface Web auto-hébergée pour interagir avec des modèles d'IA (OpenRouter, etc.).
 version: "v0.14.3"
 slug: open_webui
-url: https://github.com/open-webui/open-webui
+url: https://github.com/cy-bertrand/ha-addons/blob/main/open-webui/DOCS.md
 arch:
   - amd64
   - aarch64
