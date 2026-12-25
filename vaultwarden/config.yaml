@@ -3,7 +3,7 @@ name: Vaultwarden
 version: "1.38.0"
 slug: vaultwarden
 description: Open source password management solution
-url: https://github.com/dani-garcia/vaultwarden
+url: https://github.com/cy-bertrand/ha-addons/blob/main/vaultwarden/DOCS.md
 webui: "[PROTO:ssl]://[HOST]:[PORT:7277]"
 init: false
 arch:
