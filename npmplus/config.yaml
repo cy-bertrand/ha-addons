@@ -3,7 +3,7 @@ name: NPMplus
 description: Reverse proxy nginx avec interface web (NPMplus) — HTTP/3, Let's Encrypt, bouncer CrowdSec et WAF AppSec.
 version: "1.0.0"
 slug: npmplus
-url: https://github.com/cy-bertrand/ha-addons/tree/main/npmplus
+url: https://github.com/cy-bertrand/ha-addons/blob/main/npmplus/DOCS.md
 
 arch:
   - amd64
