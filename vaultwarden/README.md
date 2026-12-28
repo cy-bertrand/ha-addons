@@ -2,6 +2,8 @@
 
 ![Vaultwarden](https://raw.githubusercontent.com/cy-bertrand/ha-addons/main/vaultwarden/logo.png)
 
+[English](English) Below
+
 Gestionnaire de mots de passe libre et compatible Bitwarden, à héberger chez soi pour un usage
 personnel ou familial.
 
