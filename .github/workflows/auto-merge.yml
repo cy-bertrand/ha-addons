@@ -1,0 +1,85 @@
+name: Auto-merge stale bot PRs
+
+on:
+  schedule:
+    # Tous les jours à 08:00 UTC
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Merge bot PRs older than 15 days
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
+      MIN_AGE_DAYS: '15'
+    steps:
+      - name: Check and merge eligible PRs
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO="${GITHUB_REPOSITORY}"
+          NOW_EPOCH="$(date -u +%s)"
+          MIN_AGE_SECONDS=$(( MIN_AGE_DAYS * 86400 ))
+
+          PRS="$(gh pr list --repo "$REPO" --state open --limit 100 \
+            --json number,title,headRefName,isDraft,createdAt,mergeable,mergeStateStatus,statusCheckRollup)"
+
+          COUNT="$(jq 'length' <<< "$PRS")"
+          echo "PR ouvertes trouvées : $COUNT"
+
+          jq -c '.[]' <<< "$PRS" | while read -r PR; do
+            NUMBER="$(jq -r '.number' <<< "$PR")"
+            TITLE="$(jq -r '.title' <<< "$PR")"
+            BRANCH="$(jq -r '.headRefName' <<< "$PR")"
+            IS_DRAFT="$(jq -r '.isDraft' <<< "$PR")"
+            CREATED_AT="$(jq -r '.createdAt' <<< "$PR")"
+            MERGEABLE="$(jq -r '.mergeable' <<< "$PR")"
+            MERGE_STATE="$(jq -r '.mergeStateStatus' <<< "$PR")"
+
+            # Filtrer uniquement les PR des robots (auto-update/* et renovate/*)
+            if [[ "$BRANCH" != auto-update/* && "$BRANCH" != renovate/* ]]; then
+              echo "PR #$NUMBER ($BRANCH) : ignorée (pas une PR de robot)."
+              continue
+            fi
+
+            if [[ "$IS_DRAFT" == "true" ]]; then
+              echo "PR #$NUMBER ($BRANCH) : ignorée (brouillon)."
+              continue
+            fi
+
+            CREATED_EPOCH="$(date -u -d "$CREATED_AT" +%s)"
+            AGE_SECONDS=$(( NOW_EPOCH - CREATED_EPOCH ))
+            AGE_DAYS=$(( AGE_SECONDS / 86400 ))
+
+            if (( AGE_SECONDS < MIN_AGE_SECONDS )); then
+              echo "PR #$NUMBER ($BRANCH) : trop récente (${AGE_DAYS}j / ${MIN_AGE_DAYS}j)."
+              continue
+            fi
+
+            if [[ "$MERGEABLE" != "MERGEABLE" ]]; then
+              echo "PR #$NUMBER ($BRANCH) : ignorée (mergeable=$MERGEABLE)."
+              continue
+            fi
+
+            if [[ "$MERGE_STATE" != "CLEAN" ]]; then
+              echo "PR #$NUMBER ($BRANCH) : ignorée (mergeStateStatus=$MERGE_STATE)."
+              continue
+            fi
+
+            # Vérifier que tous les checks présents ont réussi (s'il y en a)
+            FAILED_CHECKS="$(jq '[.statusCheckRollup[]? | select(.conclusion != null and .conclusion != "SUCCESS" and .conclusion != "NEUTRAL" and .conclusion != "SKIPPED")] | length' <<< "$PR")"
+            PENDING_CHECKS="$(jq '[.statusCheckRollup[]? | select(.status != null and .status != "COMPLETED")] | length' <<< "$PR")"
+
+            if (( FAILED_CHECKS > 0 || PENDING_CHECKS > 0 )); then
+              echo "PR #$NUMBER ($BRANCH) : ignorée (checks échoués=$FAILED_CHECKS, en cours=$PENDING_CHECKS)."
+              continue
+            fi
+
+            echo "Fusion de la PR #$NUMBER : $TITLE ($BRANCH, ${AGE_DAYS}j)..."
+            gh pr merge "$NUMBER" --repo "$REPO" --squash --delete-branch
+          done
