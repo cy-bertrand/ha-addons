@@ -1,3 +1,5 @@
+**[Français](#dépôt-dapps-home-assistant) · [English](#home-assistant-apps-repository)**
+
 # Dépôt d'apps Home Assistant
 
 [![Ajouter ce dépôt à Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fcy-bertrand%2Fha-addons)
@@ -121,3 +123,129 @@ Home Assistant affiche `icon.png` (128x128) et `logo.png` (250x100 environ) plac
 ## Licence
 
 Ce dépôt (fichiers de configuration) est sous licence MIT. **Open WebUI**, **Open Terminal**, **Vaultwarden** et **NPMplus** sont des projets distincts, soumis à leur propre licence ; leurs noms et logos appartiennent à leurs auteurs. Voir `npmplus/LICENSE.md` pour le détail.
+
+---
+
+# Home Assistant Apps Repository
+
+[![Add this repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fcy-bertrand%2Fha-addons)
+
+[![Lint](https://github.com/cy-bertrand/ha-addons/actions/workflows/lint.yml/badge.svg)](https://github.com/cy-bertrand/ha-addons/actions/workflows/lint.yml)
+[![Auto update](https://github.com/cy-bertrand/ha-addons/actions/workflows/auto-update.yml/badge.svg)](https://github.com/cy-bertrand/ha-addons/actions/workflows/auto-update.yml)
+[![Release](https://github.com/cy-bertrand/ha-addons/actions/workflows/release.yml/badge.svg)](https://github.com/cy-bertrand/ha-addons/actions/workflows/release.yml)
+
+This repository provides **apps** (formerly known as "add-ons") for **Home Assistant OS**.
+
+## Available Apps
+
+| App | Description | Architectures |
+|-----|-------------|---------------|
+| [Open WebUI](open-webui/DOCS.md) | Self-hosted AI web interface, designed for use with OpenRouter behind a reverse proxy such as NPMplus. | `amd64`, `aarch64` |
+| [Open Terminal](open-terminal/DOCS.md) | Terminal and workspace for AI agents, to connect to Open WebUI. **Isolated from Home Assistant by default**; access to HA is only enabled on demand via a long-lived access token. | `amd64`, `aarch64` |
+| [Vaultwarden](vaultwarden/DOCS.md) | Open-source Bitwarden-compatible password manager (lightweight Rust server). | `amd64`, `aarch64` |
+| [NPMplus](npmplus/DOCS.md) | Nginx reverse proxy with web interface: HTTP/3, Let's Encrypt, CrowdSec bouncer, AppSec WAF, country filtering. | `amd64`, `aarch64` |
+
+## Installation
+
+### Quick method
+
+Click the **Add this repository to Home Assistant** button above, then confirm in Home Assistant.
+
+### Manual method
+
+1. Open **Settings > Apps > App Store**.
+2. Menu **⋮ > Repositories**.
+3. Paste the URL: `https://github.com/cy-bertrand/ha-addons`
+4. Click **Add**, then close the dialog.
+5. Refresh the store (**⋮ > Check for updates**) and open the desired app.
+6. Click **Install**, then **Start**.
+
+> The initial download takes several minutes (image size is a few GB).
+
+## First Start
+
+- **Open WebUI**: open `http://HOME_ASSISTANT_IP:8080` and **immediately create your account**; the first account created becomes administrator.
+- **Open Terminal**: retrieve the API key from the **Log** tab, then connect it in Open WebUI (URL `http://b4a4e55c-open-terminal:8000`).
+- **Vaultwarden**: open `https://HOME_ASSISTANT_IP:7277` (or `http://` if SSL is disabled); the temporary admin token is displayed in the **Log** tab on first start.
+- **NPMplus**: open `https://HOME_ASSISTANT_IP:81` (self-signed certificate); the admin password is the one set in `initial_admin_password`, or the one generated on first start and displayed in the **Log** tab.
+
+Details: [Open WebUI](open-webui/DOCS.md) · [Open Terminal](open-terminal/DOCS.md) · [Vaultwarden](vaultwarden/DOCS.md) · [NPMplus](npmplus/DOCS.md).
+
+## Automatic Updates
+
+Every Monday:
+- three GitHub Actions bots check the latest stable release of Open WebUI, Open Terminal, and NPMplus;
+- **Renovate** (`renovate.json`) checks for updates to Vaultwarden as well as base images and associated dependencies.
+
+If a new version is found, they open a **Pull Request**. Once merged, Home Assistant offers the update under **Settings > Apps**.
+
+You can also trigger the GitHub Actions workflow manually: **Actions > Update apps > Run workflow**.
+
+For **NPMplus**, a second weekly bot (`watch-npmplus-upstream.yml`) also monitors the original app repository (LuckyTriple7/HA-AddOns): if there are changes to scripts or options, it opens an **issue** for review. NPMplus version bumps are handled by the update bot.
+
+**Dependabot** updates the versions of the GitHub Actions used in workflows: see `.github/dependabot.yml`.
+
+## Releases and Tags
+
+On every merge to `main` that changes an app's version, the **Release** workflow creates the corresponding tag (`open-terminal-v0.19.3`, `open-webui-v0.14.0`, `vaultwarden-v1.37.5`) and a **GitHub Release** whose notes are extracted from the app's `CHANGELOG.md`. A version that has already been published is never tagged twice: if the tag already exists, the workflow stops.
+
+These releases serve as a readable record (history, notifications, RSS feeds); the update offered in Home Assistant remains driven by the `version` field in `config.yaml`.
+
+## Code Quality
+
+On every *push* and *pull request*, the **Lint** workflow checks:
+
+- compliance of `config.yaml` files with the Home Assistant apps schema (`frenck/action-addon-linter`), for each app;
+- shell scripts with **ShellCheck** (`open-terminal/run.sh`, `npmplus/run.sh`, `npmplus/selftest.sh`).
+
+## Repository Structure
+
+```
+repository.yaml           # Repository description
+renovate.json             # Renovate configuration (weekly updates)
+open-webui/
+  config.yaml             # App configuration
+  DOCS.md                 # Documentation (Documentation tab)
+  CHANGELOG.md            # Changelog
+  translations/           # UI strings (fr, en)
+  icon.svg, logo.svg      # Image sources (see below)
+open-terminal/
+  config.yaml             # App configuration (options, ports, map)
+  Dockerfile              # Extends the official Open Terminal image (pinned tag)
+  run.sh                  # Entrypoint: options -> environment, on-demand HA access
+  DOCS.md
+  CHANGELOG.md
+  translations/
+  icon.svg
+npmplus/
+  config.yaml             # App configuration (options, ports, map)
+  Dockerfile              # Pinned NPMplus image + app entrypoint
+  run.sh                  # Entrypoint (options, logs, CrowdSec, IP spoofing protection)
+  selftest.sh             # App self-test
+  DOCS.md
+  CHANGELOG.md
+  translations/           # UI strings (fr, en)
+  icon.png, logo.png      # Images (from the NPMplus project)
+vaultwarden/
+  config.yaml             # App configuration
+  Dockerfile              # Multi-stage build (Vaultwarden + web interface)
+  DOCS.md                 # Documentation
+  CHANGELOG.md            # Changelog
+  rootfs/                 # s6-overlay scripts and NGINX configuration
+.github/
+  dependabot.yml          # GitHub Actions updates
+  workflows/
+    auto-update.yml       # Weekly update bot (Open WebUI & Open Terminal)
+    update-npmplus.yml    # Weekly NPMplus update bot
+    watch-npmplus-upstream.yml  # Weekly watch of the upstream NPMplus repo
+    lint.yml              # Configuration and script checks
+    release.yml           # Tag + GitHub Release for each new version
+```
+
+## Icon and Logo
+
+Home Assistant displays `icon.png` (128x128) and `logo.png` (approx. 250x100) located in the app folder. The `icon.svg` and `logo.svg` sources are provided; see `open-webui/IMAGES.md` and `open-terminal/IMAGES.md` for converting them to PNG.
+
+## License
+
+This repository (configuration files) is licensed under the MIT License. **Open WebUI**, **Open Terminal**, **Vaultwarden**, and **NPMplus** are separate projects subject to their own licenses; their names and logos belong to their respective authors. See `npmplus/LICENSE.md` for details.
