@@ -116,7 +116,7 @@ jobs:
         with:
           token: ${{ secrets.PAT_TOKEN || github.token }}
           base: main
-          branch: auto-update/npmplus-${{ steps.check.outputs.version }}
+          branch: auto-update/npmplus
           delete-branch: true
           title: "Mise à jour NPMplus ${{ steps.check.outputs.current_version }} → ${{ steps.check.outputs.version }} (amont ${{ steps.check.outputs.tag }})"
           body: |
