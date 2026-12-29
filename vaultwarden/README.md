@@ -81,7 +81,7 @@ personal or family use.
 ### Migrating from the community add-on
 
 The steps for copying `/data` (slug `a0d7b954_bitwarden` → `b4a4e55c_vaultwarden`)
-are detailed in the [**Documentation**](docs.md) tab.
+are detailed in the [**Documentation**](https://github.com/cy-bertrand/ha-addons/blob/main/vaultwarden/DOCS.md) tab.
 
 ### Security
 
