@@ -24,6 +24,7 @@ ha apps restart b4a4e55c_vaultwarden
 
 
 # Home Assistant Community App: Vaultwarden
+(https://github.com/hassio-addons/app-vaultwarden)
 
 Bitwarden is an open-source password manager that can store sensitive
 information such as website credentials in an encrypted vault.
