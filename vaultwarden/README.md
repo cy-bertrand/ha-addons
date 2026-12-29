@@ -36,7 +36,7 @@ personnel ou familial.
 ## Migrer depuis l'app communautaire
 
 Les étapes de copie de `/data` (slug `a0d7b954_bitwarden` → `b4a4e55c_vaultwarden`) sont détaillées
-dans l'onglet **Documentation**.
+dans l'onglet [**Documentation**](https://github.com/cy-bertrand/ha-addons/blob/main/vaultwarden/DOCS.md).
 
 ## Sécurité
 
