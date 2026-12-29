@@ -51,9 +51,11 @@ Chaque lundi :
 - trois robots GitHub Actions vérifient la dernière version stable d'Open WebUI, d'Open Terminal et de NPMplus ;
 - **Renovate** (`renovate.json`) vérifie les mises à jour de Vaultwarden ainsi que des images de base et dépendances associées.
 
-S'ils trouvent une nouvelle version, ils ouvrent une **Pull Request**. Une fois fusionnée, Home Assistant propose la mise à jour dans **Paramètres > Apps**.
+S'ils trouvent une nouvelle version, ils ouvrent une **Pull Request**. Les robots GitHub Actions utilisent une branche fixe par app (`auto-update/open-webui`, `auto-update/open-terminal`, `auto-update/npmplus`) : si une nouvelle version sort alors qu'une PR est déjà ouverte, celle-ci est mise à jour au lieu de créer un doublon (Renovate gère également ce cas nativement). Une fois fusionnée, Home Assistant propose la mise à jour dans **Paramètres > Apps**.
 
-Il est également possible de lancer le workflow GitHub Actions à la main : onglet **Actions > Update apps > Run workflow**.
+Un workflow **Auto-merge** (`auto-merge.yml`) s'exécute chaque jour à 8h UTC : il fusionne automatiquement toute PR des robots (`auto-update/*` et `renovate/*`) qui n'est pas en brouillon, a **au moins 15 jours**, ne présente **aucun conflit** et dont **tous les checks CI (`Lint`) sont au vert**.
+
+Il est également possible de lancer les workflows GitHub Actions à la main : onglet **Actions > Update apps** (ou **Auto-merge**) **> Run workflow**.
 
 Pour **NPMplus**, un second robot hebdomadaire (`watch-npmplus-upstream.yml`) surveille aussi le dépôt de l'app d'origine (LuckyTriple7/HA-AddOns) : s'il y a du nouveau dans les scripts ou les options, il ouvre une **issue** pour examen. Les changements de version de NPMplus sont gérés par le robot de mise à jour.
 
@@ -109,6 +111,7 @@ vaultwarden/
 .github/
   dependabot.yml          # Mises à jour des actions GitHub
   workflows/
+    auto-merge.yml        # Fusion auto quotidienne des PR des robots après 15 jours
     auto-update.yml       # Robot de mise à jour hebdomadaire (Open WebUI & Open Terminal)
     update-npmplus.yml    # Robot de mise à jour hebdomadaire de NPMplus
     watch-npmplus-upstream.yml  # Veille hebdomadaire du dépôt amont de NPMplus
@@ -177,9 +180,11 @@ Every Monday:
 - three GitHub Actions bots check the latest stable release of Open WebUI, Open Terminal, and NPMplus;
 - **Renovate** (`renovate.json`) checks for updates to Vaultwarden as well as base images and associated dependencies.
 
-If a new version is found, they open a **Pull Request**. Once merged, Home Assistant offers the update under **Settings > Apps**.
+If a new version is found, they open a **Pull Request**. The GitHub Actions bots use a fixed branch per app (`auto-update/open-webui`, `auto-update/open-terminal`, `auto-update/npmplus`): if a newer version is released while a PR is already open, that PR is updated instead of creating a duplicate (Renovate handles this natively as well). Once merged, Home Assistant offers the update under **Settings > Apps**.
 
-You can also trigger the GitHub Actions workflow manually: **Actions > Update apps > Run workflow**.
+An **Auto-merge** workflow (`auto-merge.yml`) runs daily at 8:00 UTC: it automatically merges any bot PR (`auto-update/*` and `renovate/*`) that is not a draft, is **at least 15 days old**, has **no conflicts**, and passes **all CI checks (`Lint`)**.
+
+You can also trigger the GitHub Actions workflows manually: **Actions > Update apps** (or **Auto-merge**) **> Run workflow**.
 
 For **NPMplus**, a second weekly bot (`watch-npmplus-upstream.yml`) also monitors the original app repository (LuckyTriple7/HA-AddOns): if there are changes to scripts or options, it opens an **issue** for review. NPMplus version bumps are handled by the update bot.
 
@@ -235,6 +240,7 @@ vaultwarden/
 .github/
   dependabot.yml          # GitHub Actions updates
   workflows/
+    auto-merge.yml        # Daily auto-merge of bot PRs after 15 days
     auto-update.yml       # Weekly update bot (Open WebUI & Open Terminal)
     update-npmplus.yml    # Weekly NPMplus update bot
     watch-npmplus-upstream.yml  # Weekly watch of the upstream NPMplus repo
