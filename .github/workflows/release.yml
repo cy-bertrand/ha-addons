@@ -48,7 +48,7 @@ jobs:
 
       # On ne publie une release que si la configuration de l'app est valide.
       - name: Lint app
-        uses: frenck/action-addon-linter@v2
+        uses: frenck/action-addon-linter@v3.0.0
         with:
           path: ./${{ matrix.app }}
 
